@@ -120,3 +120,11 @@ CREATE TABLE IF NOT EXISTS desk_errors (
   created_at timestamptz DEFAULT now(), resolved_at timestamptz, resolved_by int REFERENCES users
 );
 CREATE UNIQUE INDEX IF NOT EXISTS one_case_reminder ON tasks(enquiry_id,kind) WHERE enquiry_id IS NOT NULL;
+
+-- Persist each exact customer document separately from dashboard and workflow metadata.
+CREATE TABLE IF NOT EXISTS quotation_documents (
+  quote_id int PRIMARY KEY REFERENCES quotations ON DELETE CASCADE,
+  filename text NOT NULL, content bytea NOT NULL, digest text NOT NULL,
+  body text NOT NULL, recipient text NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE quote_approvals ADD COLUMN IF NOT EXISTS pdf_digest text;

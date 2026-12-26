@@ -91,7 +91,10 @@ export function Login({ login }) {
             <ArrowLeft size={17} /> Home
           </a>
           <h1>Sign in to Flow</h1>
-          <p>Open your workspace to manage freight and enquiries.</p>
+          <p>
+            Use your team account to read enquiries and send quotations. Customers can use the home page
+            without signing in.
+          </p>
           <label>
             Username
             <input name="login" autoComplete="username" required placeholder="Enter your username" />
@@ -159,7 +162,10 @@ function Enquiry({ mode, close }) {
             <Check />
           </span>
           <h2 id="quote-title">Request received</h2>
-          <p>Our team will review the shipment details. Keep this enquiry number for your records.</p>
+          <p>
+            Our team will review your request. Save this enquiry number. You will get a separate tracking
+            reference if you book.
+          </p>
           <strong>{sent.reference || 'Already received'}</strong>
           <button onClick={close} className="flow-cta">
             Done <Check size={18} />
@@ -168,10 +174,10 @@ function Enquiry({ mode, close }) {
       ) : (
         <form onSubmit={send}>
           <h2 id="quote-title">Get a freight quote</h2>
-          <p>Share your route and cargo details. Fields marked * are required.</p>
+          <p>Fill in these six fields to ask for a price. You can add more details below.</p>
           <div className="form-grid">
             <label>
-              Full name *
+              Your name
               <input
                 name="contact"
                 autoComplete="name"
@@ -181,7 +187,7 @@ function Enquiry({ mode, close }) {
               />
             </label>
             <label>
-              Email address *
+              Email address
               <input
                 type="email"
                 name="email"
@@ -191,30 +197,11 @@ function Enquiry({ mode, close }) {
               />
             </label>
             <label>
-              Company
-              <input
-                name="company"
-                autoComplete="organization"
-                maxLength={120}
-                placeholder="Company name"
-              />
-            </label>
-            <label>
-              Phone
-              <input
-                type="tel"
-                name="phone"
-                autoComplete="tel"
-                maxLength={40}
-                placeholder="Include country code"
-              />
-            </label>
-            <label>
-              Origin *
+              From
               <input name="origin" required maxLength={120} placeholder="City or port of pickup" />
             </label>
             <label>
-              Destination *
+              To
               <input
                 name="destination"
                 required
@@ -223,7 +210,7 @@ function Enquiry({ mode, close }) {
               />
             </label>
             <label>
-              Transport mode *
+              How should it travel?
               <select name="mode" required defaultValue={mode}>
                 <option value="" disabled>
                   Select a service
@@ -236,42 +223,67 @@ function Enquiry({ mode, close }) {
               </select>
             </label>
             <label>
-              Pickup date
-              <input type="date" name="pickup" min={new Date().toISOString().slice(0, 10)} />
-            </label>
-            <label>
-              Cargo *
+              What are you shipping?
               <input name="cargo" required maxLength={120} placeholder="Goods and package count" />
             </label>
-            <label>
-              Total weight
-              <input name="weight" maxLength={90} placeholder="e.g. 500 kg" />
-            </label>
-            <label>
-              Dimensions
-              <input name="dimensions" maxLength={120} placeholder="L × W × H with units" />
-            </label>
-            <label>
-              Shipping documents
-              <input name="documents" maxLength={175} placeholder="Invoice, packing list, pending…" />
-            </label>
           </div>
-          <label>
-            Additional details
-            <textarea
-              name="notes"
-              rows="2"
-              placeholder="Handling needs or timing constraints"
-              maxLength={2500}
-            />
-          </label>
+          <details className="optional-fields">
+            <summary>Add weight, size, pickup date or other details (optional)</summary>
+            <div className="form-grid">
+              {' '}
+              <label>
+                Pickup date
+                <input type="date" name="pickup" min={new Date().toISOString().slice(0, 10)} />
+              </label>
+              <label>
+                Company
+                <input
+                  name="company"
+                  autoComplete="organization"
+                  maxLength={120}
+                  placeholder="Company name"
+                />
+              </label>
+              <label>
+                Phone
+                <input
+                  type="tel"
+                  name="phone"
+                  autoComplete="tel"
+                  maxLength={40}
+                  placeholder="Include country code"
+                />
+              </label>
+              <label>
+                Total weight
+                <input name="weight" maxLength={90} placeholder="e.g. 500 kg" />
+              </label>
+              <label>
+                Dimensions
+                <input name="dimensions" maxLength={120} placeholder="L × W × H with units" />
+              </label>
+              <label>
+                Shipping documents
+                <input name="documents" maxLength={175} placeholder="Invoice, packing list, pending…" />
+              </label>
+            </div>
+            <label>
+              Additional details
+              <textarea
+                name="notes"
+                rows="2"
+                placeholder="Handling needs or timing constraints"
+                maxLength={2500}
+              />
+            </label>
+          </details>
           {error && (
             <p className="p-error" role="alert">
               {error}
             </p>
           )}
           <button className="flow-cta" disabled={busy}>
-            {busy ? 'Submitting…' : 'Submit request'} <ArrowRight size={18} />
+            {busy ? 'Submitting…' : 'Request a quote'} <ArrowRight size={18} />
           </button>
         </form>
       )}
@@ -318,7 +330,7 @@ function Tracking() {
           <Box size={19} />
           <input
             aria-label="Shipment reference"
-            placeholder="Shipment reference"
+            placeholder="Booking reference"
             name="reference"
             id="ref"
             maxLength={60}
@@ -329,7 +341,7 @@ function Tracking() {
           <Mail size={19} />
           <input
             aria-label="Booking email address"
-            placeholder="Email address"
+            placeholder="Booking email address"
             name="email"
             type="email"
             required
@@ -421,13 +433,12 @@ export default function Portal() {
         <div className="wrap mast-content">
           <div className="p-kicker">Global freight forwarding</div>
           <h1>
-            Freight, without
+            Ship and track
             <br />
-            the friction<span>.</span>
+            your freight<span>.</span>
           </h1>
           <p>
-            Get a freight quote and track your shipment across ocean, air, road and rail. All in one
-            place.
+            Need a price? Get a quote. Already booked? Track your shipment with your reference and email.
           </p>
           <div className="p-actions">
             <button className="flow-cta" onClick={() => open('')}>

@@ -196,6 +196,14 @@ function App() {
   const workflow = 'http://localhost:5678/workflow/' + encodeURIComponent(d.workflowId || 'Flow26Ops')
   const manager = d.me.role === 'Manager'
   const sample = mode === 'sample'
+  const extra = ['customers', 'drafts', 'approvals', 'activity', 'exceptions']
+  const navItem = ([id, [name, Icon]]) => (
+    <button className={id === page ? 'selected' : ''} key={id} onClick={() => go(id)}>
+      <Icon />
+      {name}
+      {['inbox', 'approvals'].includes(id) && !!d.counts[id] && <em>{d.counts[id]}</em>}
+    </button>
+  )
   const label = sample ? 'Sample workspace' : 'Live workspace'
   const menuButton = (key) => drop(pop === key ? '' : key)
   const action = (kind, text, Icon, primary = true) => (
@@ -242,15 +250,23 @@ function App() {
           <div className="navlabel">Workspace</div>
           <nav>
             {Object.entries(pages)
-              .filter(([id]) => id !== 'milog')
-              .map(([id, [name, Icon]]) => (
-                <button className={id === page ? 'selected' : ''} key={id} onClick={() => go(id)}>
-                  <Icon />
-                  {name}
-                  {['inbox', 'approvals'].includes(id) && !!d.counts[id] && <em>{d.counts[id]}</em>}
-                </button>
-              ))}
+              .filter(([id]) => id !== 'milog' && !extra.includes(id))
+              .map(navItem)}
           </nav>
+          <details
+            key={extra.includes(page) ? 'active' : 'idle'}
+            open={extra.includes(page)}
+            className="other-tools"
+          >
+            <summary>
+              More tools <ChevronDown size={15} />
+            </summary>
+            <nav>
+              {Object.entries(pages)
+                .filter(([id]) => extra.includes(id))
+                .map(navItem)}
+            </nav>
+          </details>
           <div className="navlabel borderline">Connections</div>
           <nav>
             <button className={page === 'milog' ? 'selected' : ''} onClick={() => go('milog')}>
@@ -362,7 +378,7 @@ function App() {
               <div>
                 <h1>
                   {page === 'home'
-                    ? 'Operations overview'
+                    ? 'Your dashboard'
                     : page === 'milog'
                       ? 'MiLog connection'
                       : pages[page][0]}
@@ -380,8 +396,12 @@ function App() {
                 )}
               </div>
               <div className="flex gap-2.5 flex-wrap">
-                {page === 'home' && action('newTask', 'New task', Plus, false)}
-                {['home', 'inbox'].includes(page) && action('intake', 'Process email', MailPlus)}
+                {page === 'home' && (
+                  <a className="btn" href="#welcome">
+                    Customer website <ArrowUpRight />
+                  </a>
+                )}
+                {page === 'inbox' && action('intake', 'Add email manually', MailPlus)}
                 {page === 'tasks' && action('newTask', 'New task', Plus)}
                 {page === 'ships' && manager && (
                   <>

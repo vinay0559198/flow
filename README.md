@@ -41,7 +41,7 @@ npm run connect
 ```
 
 1. Open [Flow](http://localhost:4340/). The home page is available without signing in. Use **Sign in** for the private workspace. Run `npm run password -- --operator` in a private terminal for the operator login. Administrative credentials are available locally with `npm run password`. The sign-in form starts blank.
-2. For the sample below, switch from **Live workspace** to **Sample workspace**. Select **Process email → Use a sample email → Process email**. Sample and live records are stored in separate database schemas. The sample outbox always stays local.
+2. For the sample below, switch from **Live workspace** to **Sample workspace**. Select **Inbox → Add email manually → Use a sample email → Process email**. Sample and live records are stored in separate database schemas. The sample outbox always stays local.
 3. Open **Review draft**. Editing a reply requires fresh approval. Select **Approve reply**, then **Save locally → Save to local outbox**. Try an unknown sender to see the review task.
 4. Open **n8n workflow** in the sidebar to inspect the connected workflow. The [portable workflow](automation/flow.json) contains credential references. The installer sets up the private API and database credentials. Gmail and MiLog are optional.
 
@@ -49,20 +49,28 @@ The site listens on loopback ports 4340 and 4337. Other computers cannot reach t
 
 ### Enquiries and quotations
 
-- **Website** · Select **Get a quote** and enter the shipment details. The page returns an enquiry number. Website submissions are unverified. Their acknowledgement stays in the local outbox. The separate tracker uses the booking reference and matching customer email and shows the last recorded status.
+- **Website** · Select **Get a quote** and enter the shipment details. The page returns an enquiry number. Website submissions are unverified. Their acknowledgement stays in the local outbox. The short form asks for contact, email, two locations, transport mode and cargo. Expand the optional section for additional information. The separate tracker uses the booking reference and matching customer email and shows the last recorded status.
 - **Team** · Open [Enquiries](http://localhost:4340/#enquiries) in the live workspace. Open a case, review extracted fields and missing documents, assign an owner and copy the suggested request for missing details. Inbox messages link back to their enquiry. New cases are assigned to the operator by default.
-- **Quotation builder** · Complete all eight shipment fields. Use **Build quotation** to enter carrier, service, charges, currency, markup, terms and validity. Flow calculates the selling price from total cost plus markup. Gross margin is profit divided by selling price. The printable quote excludes internal costs. **Team link** opens that version for a signed-in employee in the same workspace.
-- **Approval** · Verify the preview, then approve the version. A new version, an updated enquiry or a customer reply invalidates an unsent approval. For verified Gmail enquiries, the approving employee can choose **Send quotation** and then **Confirm Gmail send**. Flow checks the version, expiry, employee, recipient, thread and original sender again before delivery.
+- **Quotation builder** · Complete all eight shipment fields. Choose **Prepare quotation**, enter carrier, service, charges, currency, markup, terms and validity, then select **Create PDF**. Flow calculates the selling price from total cost plus markup. Gross margin is profit divided by selling price. The customer PDF excludes internal costs. Use **Download PDF** to review the attachment. **Team link** opens that version for a signed-in employee in the same workspace.
+- **Approval** · Verify the preview, then approve the version. A new version, an updated enquiry or a customer reply invalidates an unsent approval. For verified Gmail enquiries, the approving employee can choose **Send PDF to customer** and then **Confirm and send PDF**. Flow checks the version, expiry, employee, recipient, thread and original sender again before delivery.
 - **Follow-ups** · The workflow checks every 30 minutes for unanswered requests after 24 hours, sent quotes without a reply after 48 hours and quotes within two days of expiry. Reminders and suggested follow-ups stay in Flow. Review **Exceptions** and Gmail Sent when a receipt is missing. An uncertain delivery blocks repeat sends.
 - **Individual accounts** · To provision a named employee on this Mac, run `npm run add-user -- alex "Alex Lee"` with the app running. Substitute the chosen username and name. Save the generated password privately when it appears. Each staff account can see the team inbox and approve quotations. Never share these credentials with customers.
 
+### Quotation PDFs
+
+Flow creates an A4 quotation with ReportLab inside the web container. The PDF lists the route, cargo, service, price, validity and terms. PostgreSQL stores the exact PDF bytes for each version. Approval records its digest. A changed document or an older workflow without attachment support blocks sending. A new approval is required after edits.
+
+The n8n PDF branch converts the approved file into a Gmail attachment. The cover email invites the customer to reply if they want to proceed. Acknowledgements and shipment status updates continue as plain text. Gmail acceptance is recorded in the conversation, including the filename. A customer reply never books freight automatically.
+
+Historical text quotations can be downloaded if the underlying details still match. The authenticated PDF copy action is limited to previously confirmed text deliveries, the original approving employee, an exact document digest and a single explicit confirmation. A second copy is blocked. For normal use, open **Quotations** to view the delivery and download the file.
+
 ### Local AI
 
-Install Ollama on the Docker host and run `ollama pull qwen3.5:4b`, or choose an installed model supporting JSON schema output in `OLLAMA_MODEL`. If Ollama is unavailable, Flow uses labeled rules and templates. Automatic tracking replies use saved shipment facts. For enquiries, local analysis summarizes up to five inbound messages and suggests fields and next actions. The model selects approved opening and closing text for quotations. Server code supplies the recipient, prices, service, validity and terms.
+Install Ollama on the Docker host and run `ollama pull qwen3.5:4b`, or choose an installed model supporting JSON schema output in `OLLAMA_MODEL`. If Ollama is unavailable, Flow uses labeled rules and templates. Automatic tracking replies use saved shipment facts. For enquiries, local analysis summarizes up to five inbound messages and suggests fields and next actions. The model selects approved wording for the internal draft. The customer cover email uses a fixed template. Server code supplies the recipient, prices, service, validity and terms.
 
 ## Gmail
 
-Gmail intake and outbound delivery are disabled in a fresh installation. In the n8n editor, choose the same Gmail OAuth connection on the trigger, **Read original headers** and **Gmail · Send in thread**. Keep Simplify off on the trigger. Review the Gmail search and **Test subject only?** filters before enabling the trigger and publishing. The portable Gmail filter defaults to `ML-10001`. The separate **FLOW-QUOTE subject?** branch runs first when enabled.
+Gmail intake and outbound delivery are disabled in a fresh installation. In the n8n editor, choose the same Gmail OAuth connection on the trigger, **Read original headers**, **Gmail · Send in thread** and **Gmail · Reply with PDF**. Keep Simplify off on the trigger. Review the Gmail search and **Test subject only?** filters before enabling the trigger and publishing. The portable Gmail filter defaults to `ML-10001`. The separate **FLOW-QUOTE subject?** branch runs first when enabled.
 
 The trigger polls once per minute. It reads the plain text and attachment names for matching inbound messages. Duplicate message IDs are skipped. Keep the host and Docker services running while waiting for email.
 
@@ -108,7 +116,7 @@ The test flag labels a submission in the connected MiLog account. It can create 
 | `npm run dev` | Run Vite at [localhost:5173](http://127.0.0.1:5173/) with API proxying |
 | `npm run build` | Build the React frontend |
 | `npm test` | Run unit tests |
-| `npm run test:status` | Test Gmail replies, enquiry deduplication, approvals, receipt handling and reminders in disposable offline containers after building the Docker images |
+| `npm run test:status` | Test Gmail replies, PDF approval and attachment integrity, duplicate prevention, receipt handling and reminders in disposable offline containers after building the Docker images |
 | `npm run test:integration` | Add synthetic emails and tasks to a running sample workspace with the default seed records |
 | `npm run workflow` | Regenerate [automation/flow.json](automation/flow.json) from [automation/build.js](automation/build.js) |
 | `npm run status` | Check local containers |

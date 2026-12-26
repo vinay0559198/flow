@@ -33,11 +33,21 @@ async function deliverQuote(key, pattern, outId) {
   const begin = await simulate(key, 'gmail-start')
   assert.equal(begin.originalId, msg.id)
   const responses = await Promise.all(
-    [1, 2].map(() => simulate(key, 'gmail-prepare', { original: originalMail })),
+    [1, 2].map(() =>
+      simulate(key, 'gmail-prepare', { original: originalMail, attachmentSupport: 'pdf-v1' }),
+    ),
   )
   const bodies = responses.filter((r) => r.text)
-  assert.equal(bodies.length, 1, JSON.stringify(responses))
+  assert.equal(bodies.length, 1, responses.map((r) => r.error).join(' '))
   assert.match(bodies[0].text, pattern)
+  const payload = bodies[0]
+  if (payload.filename) {
+    const db = await one(live, 'SELECT * FROM quotation_documents WHERE filename=$1', [payload.filename])
+    const bytes = Buffer.from(payload.pdf, 'base64')
+    assert(db.content.equals(bytes) && bytes.subarray(0, 5).toString() === '%PDF-')
+    assert.match(payload.text, /please reply to confirm/i)
+    assert(!payload.text.includes('markup'))
+  } else assert(!payload.pdf && /Thank you for contacting/.test(payload.text))
   const end = await simulate(key, 'gmail-receipt', { messageId: outId, threadId: msg.threadId })
   assert.equal(end.state, 'SENT')
 }
@@ -75,9 +85,38 @@ assert((await command('send', confirm)).error)
 const valid = { ...confirm, version: 2, quote: newer.id }
 assert((await command('approve', valid)).approved)
 assert((await command('send', valid, 1)).error)
+const storedPDF = await one(live, 'SELECT * FROM quotation_documents WHERE quote_id=$1', [valid.quote])
+assert.equal(storedPDF.filename, 'Flow-Quotation-' + start.reference + '-v2.pdf')
+await live.query("UPDATE quotation_documents SET content='invalid' WHERE quote_id=$1", [valid.quote])
+assert((await command('send', valid)).error)
+await live.query('UPDATE quotation_documents SET content=$1 WHERE quote_id=$2', [
+  storedPDF.content,
+  valid.quote,
+])
 const ready = await command('send', valid)
 await deliverQuote(ready.gmail_job, /USD 460.00/, 'abcefaaa12344934')
 assert((await command('send', valid)).error)
+assert((await command('pdfCopy', { ...valid, digest: storedPDF.digest })).error)
+const sent = await one(live, 'SELECT * FROM emails WHERE message_id=$1', ['quote-' + valid.quote])
+assert.deepEqual(sent.attachments, [storedPDF.filename])
+// Simulate a historical text quote and authorize exactly one matching PDF copy.
+await live.query('UPDATE quote_approvals SET pdf_digest=NULL WHERE quote_id=$1', [valid.quote])
+await live.query('UPDATE emails SET body=(SELECT body FROM quotations WHERE id=$1) WHERE id=$2', [
+  valid.quote,
+  sent.id,
+])
+const legacy = { ...valid, digest: storedPDF.digest }
+const resend = await command('pdfCopy', legacy)
+assert(resend.gmail_job)
+await deliverQuote(resend.gmail_job, /PDF copy/, 'abcefaaa12344935')
+assert((await command('pdfCopy', legacy)).error)
+assert.equal(
+  (await one(live, 'SELECT outgoing_id FROM quotations WHERE id=$1', [valid.quote])).outgoing_id,
+  sent.id,
+)
+console.log(
+  'PASS · Stored PDF content, approval integrity, customer cover, attachment and single historical copy',
+)
 await live.query("UPDATE quotations SET sent_at=now()-interval '3 days' WHERE status='SENT'")
 await deskCallback('desk-due', {})
 await deskCallback('desk-due', {})

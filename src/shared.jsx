@@ -32,11 +32,11 @@ export const pages = {
   customers: ['Customers', Users],
   ships: ['Shipments', Ship],
   followup: ['Follow-ups', AlarmClock],
-  drafts: ['AI drafts', Sparkles],
-  approvals: ['Approvals', ClipboardCheck],
+  drafts: ['Email drafts', Sparkles],
+  approvals: ['Reply approvals', ClipboardCheck],
   tasks: ['Tasks', ListTodo],
   activity: ['Activity log', History],
-  exceptions: ['Exceptions', CircleAlert],
+  exceptions: ['Issues to check', CircleAlert],
   milog: ['MiLog', Link2],
 }
 export const icons = { Ocean: Ship, Air: Plane, Road: Truck, Rail: TrainFront }

@@ -10,7 +10,15 @@ import { secret, sync } from './milog.js'
 import { writeConfig } from './milog-write.js'
 import { gmailConfig, eligibleGmail } from './gmail.js'
 
-import { publicRoutes, employeeRoutes, mailbox, deskCallback, deskQueries, deskMail } from './desk.js'
+import {
+  publicRoutes,
+  employeeRoutes,
+  mailbox,
+  deskCallback,
+  deskQueries,
+  deskMail,
+  cover,
+} from './desk.js'
 await init()
 const app = express(),
   internal = express(),
@@ -137,6 +145,13 @@ app.get('/api/dashboard', async (req, res) => {
     Object.entries(queries).map(async ([name, q]) => [name, await all(q)]),
   )
   const data = Object.fromEntries(entries)
+  const cases = new Map(data.enquiries.map((e) => [e.id, e]))
+  for (const q of data.quotes) {
+    const e = cases.get(q.enquiry_id)
+    if (e && e.revision === q.revision && ['PENDING', 'APPROVED'].includes(q.status))
+      q.cover = cover(e, q, false)
+    else if (q.outgoing_id) q.cover = data.emails.find((m) => m.id === q.outgoing_id)?.body
+  }
   const gmail = gmailConfig()
   if (gmail) {
     const mails = new Map(data.emails.map((m) => [m.id, m]))

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { live, pool, transaction, log, one, workspace, demo } from './db.js'
 import { ensure } from './actions.js'
 import { ask, fallback } from './ai.js'
+import { saveDocument, documentFor, getDocument } from './documents.js'
 import { composeReply } from './gmail.js'
 
 const env = process.env
@@ -61,6 +62,7 @@ const operations = {
   build: target.extend({ rates: rate, previous: z.number().int().min(0) }),
   approve: approval,
   send: approval.extend({ confirm: z.literal(true) }),
+  pdfCopy: approval.extend({ confirm: z.literal(true), digest: z.string().regex(/^[0-9a-f]{64}$/) }),
   resolve: z.object({ error: id }),
   close: target,
 }
@@ -113,7 +115,7 @@ async function task(c, e, email, title, kind, hours) {
     [e.reference + ' · ' + title, e.owner_id, email, e.id, hours, e.priority, kind],
   )
 }
-async function queueMail(c, e, mail, quote, actor) {
+async function queueMail(c, e, mail, quote, actor, copyDigest) {
   const job = randomUUID()
   await c.query("INSERT INTO jobs(id,kind,input,actor) VALUES ($1,'caseMail',$2,$3)", [
     job,
@@ -121,6 +123,7 @@ async function queueMail(c, e, mail, quote, actor) {
       enquiry: e.id,
       mail,
       quote: quote?.id,
+      copyDigest,
       version: quote?.version,
       revision: e.revision,
       recipient: e.email,
@@ -471,10 +474,10 @@ const lookup = async (c, enquiry) =>
     `SELECT e.*,u.email FROM enquiries e JOIN customers u ON u.id=e.customer_id WHERE e.id=$1 FOR UPDATE OF e`,
     [enquiry],
   )
-async function current(c, e, a) {
+async function current(c, e, a, copy = false) {
   const q = await one(
     c,
-    `SELECT q.*,a.approved_body,a.employee,a.version AS approved_version,a.recipient AS approved_recipient FROM quotations q LEFT JOIN quote_approvals a ON q.id=a.quote_id WHERE q.enquiry_id=$1 ORDER BY q.version DESC LIMIT 1 FOR UPDATE OF q`,
+    `SELECT q.*,a.pdf_digest AS approved_pdf,a.approved_body,a.employee,a.version AS approved_version,a.recipient AS approved_recipient FROM quotations q LEFT JOIN quote_approvals a ON q.id=a.quote_id WHERE q.enquiry_id=$1 ORDER BY q.version DESC LIMIT 1 FOR UPDATE OF q`,
     [e.id],
   )
   ensure(
@@ -485,7 +488,7 @@ async function current(c, e, a) {
       q.revision === a.revision &&
       e.email === q.recipient &&
       a.recipient === e.email &&
-      !q.outgoing_id,
+      (copy ? q.status === 'SENT' && q.outgoing_id && !q.approved_pdf : !q.outgoing_id),
     'Quote, recipient or enquiry changed. Refresh and review the latest version.',
     409,
   )
@@ -496,9 +499,9 @@ async function current(c, e, a) {
   )
   return q
 }
-function authorized(q, actor) {
+function authorized(q, actor, copy = false) {
   ensure(
-    q.status === 'APPROVED' &&
+    q.status === (copy ? 'SENT' : 'APPROVED') &&
       q.employee === actor &&
       q.approved_version === q.version &&
       q.approved_recipient === q.recipient &&
@@ -591,7 +594,7 @@ async function execute(c, j) {
     const result = await one(
       c,
       `INSERT INTO quotations(enquiry_id,revision,version,author,recipient,rates,cost,selling,currency,valid_until,body,engine)
- VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id,version`,
+ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
       [
         e.id,
         e.revision,
@@ -607,16 +610,19 @@ async function execute(c, j) {
         q.engine,
       ],
     )
+    await saveDocument(c, result, e)
     await c.query("UPDATE enquiries SET state='PENDING',updated_at=now() WHERE id=$1", [e.id])
     await audit('Quotation prepared · v' + version)
-    return result
+    return { id: result.id, version: result.version }
   }
-  const q = await current(c, e, a)
+  const copy = op === 'pdfCopy'
+  const q = await current(c, e, a, copy)
   if (op === 'approve') {
     ensure(q.status === 'PENDING', 'Review the current pending version.', 409)
+    const doc = await getDocument(c, q.id)
     await c.query(
-      'INSERT INTO quote_approvals(quote_id,employee,version,recipient,approved_body) VALUES ($1,$2,$3,$4,$5)',
-      [q.id, actor.id, q.version, e.email, q.body],
+      'INSERT INTO quote_approvals(quote_id,employee,version,recipient,approved_body,pdf_digest) VALUES ($1,$2,$3,$4,$5,$6)',
+      [q.id, actor.id, q.version, e.email, q.body, doc.digest],
     )
     await c.query("UPDATE quotations SET status='APPROVED' WHERE id=$1", [q.id])
     await c.query("UPDATE enquiries SET state='APPROVED',updated_at=now() WHERE id=$1", [e.id])
@@ -624,16 +630,61 @@ async function execute(c, j) {
     return { approved: true }
   }
   ensure(
-    op === 'send' && a.confirm === true && e.source === 'Gmail' && mailbox(),
+    (op === 'send' || copy) && a.confirm === true && e.source === 'Gmail' && mailbox(),
     'Gmail confirmation requires a verified inbound enquiry.',
     403,
   )
-  authorized(q, actor.id)
-  await audit('Quotation send confirmed · v' + q.version)
-  return queueMail(c, e, mail.id, q, actor.id)
+  authorized(q, actor.id, copy)
+  if (copy) await verifyLegacyCopy(c, e, q, a.digest)
+  else await documentFor(c, q, true)
+  await audit((copy ? 'PDF copy confirmed · v' : 'Quotation send confirmed · v') + q.version)
+  return queueMail(c, e, mail.id, q, actor.id, copy ? a.digest : undefined)
+}
+async function verifyLegacyCopy(c, e, q, digest) {
+  const doc = await documentFor(c, q)
+  ensure(
+    doc.digest === digest &&
+      (await one(
+        c,
+        `SELECT 1 FROM emails WHERE id=$1 AND status='SENT' AND source='Gmail' AND direction='OUT' AND gmail_id IS NOT NULL AND body=$2 AND recipient=$3 AND thread_id=$4 AND NOT EXISTS(SELECT 1 FROM emails WHERE message_id=$5)`,
+        [q.outgoing_id, q.body, q.recipient, e.thread_id, 'pdf-copy-' + q.id],
+      )),
+    'This PDF copy has already been processed or the original delivery changed.',
+    409,
+  )
+  return doc
+}
+export function cover(e, q, copy) {
+  return [
+    'Dear ' + e.contact + ',',
+    copy
+      ? 'As a follow-up to our earlier email, please find attached a PDF copy of your freight quotation for ' +
+        e.details.origin +
+        ' to ' +
+        e.details.destination +
+        '.'
+      : 'Thank you for your enquiry. Please find attached our freight quotation for ' +
+        e.details.origin +
+        ' to ' +
+        e.details.destination +
+        '.',
+    'Quotation ' +
+      e.reference +
+      ' / v' +
+      q.version +
+      '\nTotal: ' +
+      q.currency +
+      ' ' +
+      Number(q.selling).toFixed(2) +
+      '\nValid through: ' +
+      q.valid_until,
+    'If you’re happy with the quotation, please reply to confirm. We’ll then contact you to arrange the next steps.',
+    'Best regards,\nFlow Freight Operations',
+  ].join('\n\n')
 }
 export async function deskMail(c, path, data, job) {
   const a = job.input
+  const copy = !!a.copyDigest
   const finish = async (result) => {
     await c.query('UPDATE jobs SET result=$2 WHERE id=$1', [job.id, result])
     return result
@@ -653,7 +704,7 @@ export async function deskMail(c, path, data, job) {
       ok ? data.messageId : null,
       r.outgoing_id,
     ])
-    if (a.quote) {
+    if (a.quote && !copy) {
       await c.query(
         "UPDATE quotations SET status=$1,sent_at=CASE WHEN $1='SENT' THEN now() END WHERE id=$2",
         [state, a.quote],
@@ -673,7 +724,11 @@ export async function deskMail(c, path, data, job) {
     await log(
       c,
       job.actor,
-      (a.quote ? 'Quotation v' + a.version : 'Acknowledgement') + (ok ? ' sent' : ' delivery uncertain'),
+      (copy
+        ? 'Quotation PDF copy v' + a.version
+        : a.quote
+          ? 'Quotation PDF v' + a.version
+          : 'Acknowledgement') + (ok ? ' sent' : ' delivery uncertain'),
       e.reference,
       r.outgoing_id,
     )
@@ -692,11 +747,13 @@ export async function deskMail(c, path, data, job) {
         flowSubject.test(m.subject),
       'Check the original sender, Gmail thread and activation date.',
     )
-    let body = ack(e.contact)
+    let body = ack(e.contact),
+      document
     if (a.quote) {
-      const q = await current(c, e, a)
-      authorized(q, job.actor)
-      body = q.body
+      const q = await current(c, e, a, copy)
+      authorized(q, job.actor, copy)
+      document = copy ? await verifyLegacyCopy(c, e, q, a.copyDigest) : await documentFor(c, q, true)
+      body = cover(e, q, copy)
     } else
       ensure(
         !job.actor &&
@@ -711,6 +768,12 @@ export async function deskMail(c, path, data, job) {
       path === 'gmail-prepare' && data.original?.threadId === e.thread_id,
       'Original Gmail thread unavailable.',
     )
+    if (a.quote)
+      ensure(
+        document && data.attachmentSupport === 'pdf-v1',
+        'Update the n8n workflow to enable PDF attachments.',
+        409,
+      )
     const envelope = composeReply(
       { ...m, body, customer_email: e.email, reference: 'FLOW-QUOTE' },
       { from, to: e.email, reference: 'FLOW-QUOTE' },
@@ -719,26 +782,31 @@ export async function deskMail(c, path, data, job) {
     )
     const out = await one(
       c,
-      `INSERT INTO emails(message_id,sender,sender_name,recipient,subject,body,source,enquiry_id,thread_id,direction,status,read_at)
- VALUES ($1,$2,'Flow',$3,$4,$5,'Gmail',$6,$7,'OUT','SENDING',now()) ON CONFLICT DO NOTHING RETURNING id`,
+      `INSERT INTO emails(message_id,sender,sender_name,recipient,subject,body,source,enquiry_id,thread_id,direction,status,read_at,attachments)
+ VALUES ($1,$2,'Flow',$3,$4,$5,'Gmail',$6,$7,'OUT','SENDING',now(),$8) ON CONFLICT DO NOTHING RETURNING id`,
       [
-        a.quote ? 'quote-' + a.quote : 'ack-' + m.message_id,
+        copy ? 'pdf-copy-' + a.quote : a.quote ? 'quote-' + a.quote : 'ack-' + m.message_id,
         from,
         e.email,
         envelope.subject,
         body,
         e.id,
         e.thread_id,
+        JSON.stringify(document ? [document.filename] : []),
       ],
     )
     ensure(out, 'Already reserved. Check Gmail Sent.')
-    if (a.quote)
+    if (a.quote && !copy)
       await c.query("UPDATE quotations SET status='SENDING',outgoing_id=$1 WHERE id=$2", [
         out.id,
         a.quote,
       ])
     await finish({ state: 'SENDING', outgoing_id: out.id, threadId: e.thread_id })
-    return { id: job.id, ...envelope }
+    return {
+      id: job.id,
+      ...envelope,
+      ...(document ? { pdf: document.content.toString('base64'), filename: document.filename } : {}),
+    }
   } catch (err) {
     const reason =
       err.status || err.verification ? err.message : 'Unable to verify the original message.'
@@ -861,7 +929,7 @@ async function dispatch(op, raw, user) {
     ensure(false, 'The workflow did not respond. Refresh before retrying.', 503)
   }
   ensure(!result.error, result.error, result.status || 409)
-  if (op === 'send') {
+  if (op === 'send' || op === 'pdfCopy') {
     const next = await one(pool(), 'SELECT result FROM jobs WHERE id=$1', [result.gmail_job])
     ensure(
       next?.result?.state === 'SENT',
@@ -900,11 +968,20 @@ export function publicRoutes(app) {
   })
 }
 export function employeeRoutes(app) {
+  app.get('/api/quotes/:id/pdf', async (req, res) => {
+    const quoteId = id.parse(Number(req.params.id))
+    const doc = await transaction((c) => getDocument(c, quoteId))
+    res
+      .set('Cache-Control', 'private, no-store')
+      .attachment(doc.filename)
+      .type('application/pdf')
+      .send(doc.content)
+  })
   for (const op of Object.keys(operations).filter((k) => k !== 'submit'))
     app.post('/api/desk/' + op, async (req, res) => res.json(await dispatch(op, req.body, req.user)))
 }
 export const deskQueries = {
   enquiries: `SELECT e.*,c.email,u.name AS employee FROM enquiries e JOIN customers c ON c.id=e.customer_id JOIN users u ON u.id=e.owner_id ORDER BY CASE WHEN e.state='CLOSED' THEN 1 ELSE 0 END, CASE e.priority WHEN 'Urgent' THEN 0 WHEN 'High' THEN 1 ELSE 2 END,e.updated_at DESC`,
-  quotes: `SELECT q.*,a.employee,a.approved_at,u.name AS approver,w.name AS creator FROM quotations q LEFT JOIN quote_approvals a ON q.id=a.quote_id LEFT JOIN users u ON u.id=a.employee JOIN users w ON w.id=q.author ORDER BY q.id DESC`,
+  quotes: `SELECT q.*,doc.filename AS pdf_name,a.employee,a.approved_at,u.name AS approver,w.name AS creator FROM quotations q LEFT JOIN quote_approvals a ON q.id=a.quote_id LEFT JOIN users u ON u.id=a.employee JOIN users w ON w.id=q.author LEFT JOIN quotation_documents doc ON doc.quote_id=q.id ORDER BY q.id DESC`,
   exceptions: `SELECT * FROM desk_errors WHERE resolved_at IS NULL ORDER BY created_at DESC`,
 }

@@ -6,7 +6,7 @@ import {
   FileText,
   Send,
   Copy,
-  Printer,
+  Download,
   ChevronRight,
   Clock3,
   Mail,
@@ -56,33 +56,105 @@ const lane = (e) =>
   (e.details.origin || 'Origin pending') + ' → ' + (e.details.destination || 'Destination pending')
 export function DeskStats() {
   const { d, go } = useApp()
-  const stats = [
+  const incoming = d.enquiries.filter((e) => ['OPEN', 'REPLIED'].includes(e.state))
+  const reviewing = d.quotes.filter((q) => q.status === 'PENDING')
+  const approved = d.quotes.filter(
+    (q) =>
+      q.status === 'APPROVED' && d.enquiries.some((e) => e.id === q.enquiry_id && e.source === 'Gmail'),
+  )
+  const steps = [
     [
-      'Enquiries today',
-      d.enquiries.filter((e) => new Date(e.created_at).toDateString() === new Date().toDateString())
-        .length,
-      'enquiries',
+      'Open an enquiry',
+      'Check the customer’s message and fill in any missing details.',
+      incoming.length,
+      () => go('enquiries'),
     ],
-    ['Quotes for review', d.quotes.filter((q) => q.status === 'PENDING').length, 'quotes', 'PENDING'],
-    ['Quotes sent', d.quotes.filter((q) => q.status === 'SENT').length, 'quotes', 'SENT'],
-    ['Overdue tasks', d.counts.overdue, 'tasks', 'Overdue'],
-    ['Exceptions', d.exceptions.length, 'exceptions'],
+    [
+      'Prepare a PDF',
+      'Open an enquiry, enter your charges and select Create PDF.',
+      null,
+      () => (incoming.length === 1 ? go('enquiries', incoming[0].id) : go('enquiries')),
+    ],
+    [
+      'Approve and send',
+      'Check the PDF, approve it, then confirm who will receive it.',
+      reviewing.length + approved.length,
+      () => go('quotes'),
+    ],
   ]
   return (
-    <div className="card desk-stats">
-      {stats.map(([name, value, to, f]) => (
-        <button key={name} onClick={() => go(to, f)}>
-          {name}
-          <strong>
-            {value}
-            <ChevronRight size={15} />
-          </strong>
-        </button>
-      ))}
-    </div>
+    <section className="card flow-steps">
+      <div className="desk-line">
+        <h2>How to send a quotation</h2>
+        {d.exceptions.length > 0 && (
+          <button className="link" onClick={() => go('exceptions')}>
+            {d.exceptions.length} issues to check <ArrowRight />
+          </button>
+        )}
+      </div>
+      <div className="guide-grid">
+        {steps.map(([heading, description, count, action], i) => (
+          <button key={heading} onClick={action}>
+            <span>{i + 1}</span>
+            <div>
+              <strong>
+                {heading} <ArrowRight size={15} />
+              </strong>
+              <p>{description}</p>
+              {!!count && <b>{count} waiting</b>}
+            </div>
+          </button>
+        ))}
+      </div>
+      {d.quoteMailbox && (
+        <div className="guide-mail">
+          <Mail size={16} />
+          <span>
+            To test, send a new email from another account to <b>{d.quoteMailbox}</b> with{' '}
+            <b>FLOW-QUOTE</b> in the subject. Check Enquiries in a minute.
+          </span>
+        </div>
+      )}
+      {d.mode === 'sample' && (
+        <div className="guide-mail">
+          Sample data only. Switch to Live workspace to see customer email.
+        </div>
+      )}
+    </section>
   )
 }
+function nextStep(e, q) {
+  if (e.state === 'CLOSED') return 'Closed'
+  if (q?.status === 'SUPERSEDED') return 'Replaced version'
+  if (e.missing.length) return 'Add missing details'
+  if (q?.status === 'CHECK_DELIVERY') return 'Check Gmail Sent'
+  if (q?.status === 'SENDING') return 'Sending…'
+  if (q?.status === 'SENT') return 'Sent · View PDF'
+  if (q?.status === 'PENDING') return 'Review PDF'
+  if (q?.status === 'APPROVED') return e.source === 'Gmail' ? 'Send PDF' : 'Download PDF'
+  return 'Prepare quotation'
+}
+async function downloadPDF(d, q, flash) {
+  try {
+    const r = await fetch('/api/quotes/' + q.id + '/pdf', { headers: { 'X-Workspace': d.mode } })
+    if (!r.ok) throw Error((await r.json()).error || 'Could not download this quotation.')
+    const url = URL.createObjectURL(await r.blob())
+    const a = document.createElement('a')
+    a.href = url
+    a.download =
+      r.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1] ||
+      'Flow-Quotation-v' + q.version + '.pdf'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 60000)
+  } catch (error) {
+    flash(error.message, true)
+  }
+}
 function CaseRow({ e, q, select }) {
+  const { d } = useApp()
+  const current = q || d.quotes.find((item) => item.enquiry_id === e.id && item.revision === e.revision)
   return (
     <button className="case-row" onClick={select}>
       <div>
@@ -104,7 +176,7 @@ function CaseRow({ e, q, select }) {
         <small>{q ? q.approver || q.creator : e.employee}</small>
       </div>
       <div>
-        <Badge value={q?.status || e.state} />
+        <span className="step-link">{nextStep(e, current)}</span>
         <small>{ago(q?.created_at || e.updated_at)}</small>
       </div>
       <ChevronRight size={17} />
@@ -150,6 +222,13 @@ function Builder({ e, latest, done }) {
   function change({ target: t }) {
     set({ ...rates, [t.name]: t.type === 'number' && t.value !== '' ? Number(t.value) : t.value })
   }
+  const hints = {
+    carrier: 'Shipping company name',
+    service: 'e.g. Port to port',
+    terms: 'What is included or excluded?',
+    freight: 'Base cost',
+    markup: 'e.g. 10 for 10%',
+  }
   const field = (k, label, type = 'text') => (
     <label key={k}>
       {label}
@@ -157,6 +236,7 @@ function Builder({ e, latest, done }) {
         required
         type={type}
         value={rates[k]}
+        placeholder={hints[k]}
         onChange={change}
         name={k}
         min={type === 'date' ? new Date().toISOString().slice(0, 10) : type === 'number' ? 0 : undefined}
@@ -174,7 +254,7 @@ function Builder({ e, latest, done }) {
         act(
           'desk/build',
           { ...target(e), previous: latest?.version || 0, rates },
-          'Quotation ready for review',
+          'PDF ready. Check the details before you approve.',
           (r) => done(r.id),
         )
       }}
@@ -184,7 +264,8 @@ function Builder({ e, latest, done }) {
         <Badge value={e.details.mode} />
       </div>
       <p className="sub">
-        Enter verified costs. Customers see the total, service and terms. Internal margins stay private.
+        Enter your supplier’s costs and the percentage you want to add. The customer sees the total
+        price. Your costs and profit stay private.
       </p>
       <div className="desk-grid">
         {field('carrier', 'Carrier or agent')}
@@ -208,7 +289,7 @@ function Builder({ e, latest, done }) {
           Cancel
         </button>
         <button className="btn primary" disabled={busy || cents <= 0}>
-          {busy ? 'Preparing…' : 'Prepare quotation'} <ArrowRight />
+          {busy ? 'Preparing…' : 'Create PDF'} <ArrowRight />
         </button>
       </div>
     </form>
@@ -218,6 +299,14 @@ function Quote({ e, q }) {
   const { d, act, busy, flash } = useApp()
   const [confirm, set] = useState(false)
   const payload = { ...target(e), quote: q.id, version: q.version, recipient: q.recipient }
+  const delivered = d.emails.find(
+    (m) =>
+      m.enquiry_id === e.id &&
+      m.direction === 'OUT' &&
+      m.status === 'SENT' &&
+      q.pdf_name &&
+      m.attachments?.includes(q.pdf_name),
+  )
   const expired = q.valid_until < new Date().toISOString().slice(0, 10)
   return (
     <section className="card panel-desk stack">
@@ -225,38 +314,57 @@ function Quote({ e, q }) {
         <h2>Quotation · v{q.version}</h2>
         <Badge value={q.status} />
       </div>
-      <div className="desk-grid">
-        {Object.entries(charges).map(([k, label]) => (
-          <div className="sub" key={k}>
-            {label}
-            <strong>{format(q.rates[k], q.currency)}</strong>
-          </div>
-        ))}
-      </div>
-      <Cost r={q.rates} cost={Number(q.cost)} selling={Number(q.selling)} />
       <div className="desk-line">
-        <span className="sub">
-          {q.creator} · {q.rates.markup}% markup · {q.engine}
-        </span>
-        <button className="link" onClick={() => window.print()}>
-          <Printer /> Print / PDF
-        </button>
-        <button
-          className="link"
-          onClick={() =>
-            navigator.clipboard.writeText(location.origin + '/#quotes/' + q.id).then(
-              () => flash('Private quotation link copied'),
-              () => flash('Clipboard unavailable', true),
-            )
-          }
-        >
-          <Copy /> Team link
+        <div>
+          <span className="sub">Customer price</span>
+          <strong className="quote-total">{format(q.selling, q.currency)}</strong>
+        </div>
+        <button className="btn" onClick={() => downloadPDF(d, q, flash)}>
+          <Download /> Download PDF
         </button>
       </div>
-      <div className="print-quote">
-        <strong>Flow · {q.recipient}</strong>
-        <div>{q.body}</div>
-      </div>
+      {delivered && (
+        <div className="guide-mail">
+          <Check size={17} />
+          PDF sent to {q.recipient} on {day(delivered.received_at)} at {time(delivered.received_at)}
+        </div>
+      )}
+      <details className="cost-only" open={q.status === 'PENDING'}>
+        <summary>Internal costs and profit</summary>
+        <div className="desk-grid">
+          {Object.entries(charges).map(([k, label]) => (
+            <div className="sub" key={k}>
+              {label}
+              <strong>{format(q.rates[k], q.currency)}</strong>
+            </div>
+          ))}
+        </div>
+        <Cost r={q.rates} cost={Number(q.cost)} selling={Number(q.selling)} />
+        <div className="desk-line">
+          <span className="sub">
+            {q.creator} · {q.rates.markup}% markup · {q.engine}
+          </span>
+          <button
+            className="link"
+            onClick={() =>
+              navigator.clipboard.writeText(location.origin + '/#quotes/' + q.id).then(
+                () => flash('Private quotation link copied'),
+                () => flash('Clipboard unavailable', true),
+              )
+            }
+          >
+            <Copy /> Team link
+          </button>
+        </div>
+      </details>
+      {e.source === 'Gmail' && (
+        <details className="cover-preview" open={['PENDING', 'APPROVED'].includes(q.status)}>
+          <summary>{q.status === 'SENT' ? 'View sent email' : 'Email to ' + q.recipient}</summary>
+          <div className="print-quote">
+            <div>{delivered?.body || q.cover || q.body}</div>
+          </div>
+        </details>
+      )}
       {q.approved_at && (
         <p className="sub">
           Approved by {q.approver} · {day(q.approved_at)} at {time(q.approved_at)}
@@ -270,24 +378,31 @@ function Quote({ e, q }) {
         <button
           disabled={busy}
           className="btn primary"
-          onClick={() => act('desk/approve', payload, 'Approved. No message has been sent.')}
+          onClick={() =>
+            act(
+              'desk/approve',
+              payload,
+              e.source === 'Gmail'
+                ? 'Approved. Choose Send PDF when you’re ready.'
+                : 'Approved. Your PDF is ready to download.',
+            )
+          }
         >
-          <Check /> Approve version {q.version}
+          <Check /> Approve PDF · v{q.version}
         </button>
       )}
       {q.status === 'APPROVED' &&
         !expired &&
         (e.source !== 'Gmail' || !d.quoteMailbox ? (
           <p className="notice">
-            Local approval only. Website contact details have not been verified through Gmail. You can
-            print or save this quote as a PDF.
+            Download the PDF above. Only enquiries received through Gmail can be emailed from Flow.
           </p>
         ) : q.employee !== d.me.id ? (
           <p className="notice">Only {q.approver} can confirm this version.</p>
         ) : confirm ? (
           <div className="notice stack">
             <strong>
-              Send version {q.version} to {q.recipient} for {format(q.selling, q.currency)}?
+              Send PDF version {q.version} to {q.recipient} for {format(q.selling, q.currency)}?
             </strong>
             <div className="desk-line">
               <button className="btn" onClick={() => set(false)}>
@@ -297,18 +412,16 @@ function Quote({ e, q }) {
                 className="btn primary"
                 disabled={busy}
                 onClick={() =>
-                  act('desk/send', { ...payload, confirm: true }, 'Gmail accepted the quotation', () =>
-                    set(false),
-                  )
+                  act('desk/send', { ...payload, confirm: true }, 'PDF sent via Gmail', () => set(false))
                 }
               >
-                Confirm Gmail send
+                Confirm and send PDF
               </button>
             </div>
           </div>
         ) : (
           <button className="btn primary" onClick={() => set(true)}>
-            <Send /> Send quotation
+            <Send /> Send PDF to customer
           </button>
         ))}
     </section>
@@ -453,8 +566,32 @@ function Case({ e, quote, back }) {
           </button>
         </div>
         <div>{e.summary}</div>
+        {active && (
+          <div className="guide-mail">
+            <ArrowRight size={16} />
+            <span>
+              {edit
+                ? 'Check the details and save your changes.'
+                : build
+                  ? 'Enter the charges below, then select Create PDF.'
+                  : e.missing.length
+                    ? 'Select Edit details and fill in the missing fields.'
+                    : q?.status === 'APPROVED'
+                      ? e.source === 'Gmail'
+                        ? 'Select Send PDF to customer and check the email address before confirming.'
+                        : 'Your quote is ready to download. Website requests stay local.'
+                      : q?.status === 'PENDING'
+                        ? 'Download the PDF to check the price and terms, then select Approve PDF.'
+                        : q?.status === 'SENT'
+                          ? 'Quotation sent. Check the conversation below for replies.'
+                          : q?.status === 'CHECK_DELIVERY'
+                            ? 'Check Gmail Sent before taking further action.'
+                            : 'Check the shipment details, then choose Prepare quotation.'}
+            </span>
+          </div>
+        )}
       </div>
-      <div className="desk-cols">
+      <div className={'desk-cols ' + ((build || q) && !edit && !e.missing.length ? 'quote-focus' : '')}>
         <div className="stack">
           <Details
             key={e.revision}
@@ -466,8 +603,10 @@ function Case({ e, quote, back }) {
             }}
           />
           {active && (
-            <div className="card panel-desk stack">
-              <h2>{e.missing.length ? 'Missing details request' : 'Follow-up draft'}</h2>
+            <details className="card panel-desk" open={!!e.missing.length}>
+              <summary>
+                {e.missing.length ? 'Ask the customer for missing details' : 'Suggested follow-up email'}
+              </summary>
               <div className="desk-draft">{message}</div>
               <button
                 className="link"
@@ -480,7 +619,7 @@ function Case({ e, quote, back }) {
               >
                 <Copy /> Copy draft
               </button>
-            </div>
+            </details>
           )}
           <div className="card">
             <header>
@@ -491,9 +630,9 @@ function Case({ e, quote, back }) {
         </div>
         <div className="stack">
           {canBuild && !edit && !build && (
-            <button className="btn primary" onClick={() => builder(true)}>
+            <button className={q ? 'btn' : 'btn primary'} onClick={() => builder(true)}>
               <Plus />
-              {q ? 'Prepare a new version' : 'Build quotation'}
+              {q ? 'Change price or terms' : 'Prepare quotation'}
             </button>
           )}
           {build && canBuild ? (
@@ -507,25 +646,28 @@ function Case({ e, quote, back }) {
             />
           ) : q ? (
             <>
-              <div className="desk-line">
-                <label>
-                  Quote history
-                  <select value={q.id} onChange={(ev) => view(Number(ev.target.value))}>
-                    {quotes.map((row) => (
-                      <option key={row.id} value={row.id}>
-                        Version {row.version} · {nice(row.status)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+              {quotes.length > 1 && (
+                <div className="desk-line">
+                  <label>
+                    Quote history
+                    <select value={q.id} onChange={(ev) => view(Number(ev.target.value))}>
+                      {quotes.map((row) => (
+                        <option key={row.id} value={row.id}>
+                          Version {row.version} · {nice(row.status)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              )}
               <Quote key={q.id} e={e} q={q} />
             </>
           ) : (
             active && (
               <div className="notice">
-                Complete the shipment details to unlock the quotation builder. Enter “None required” only
-                when confirmed.
+                {edit
+                  ? 'Save your changes to continue.'
+                  : 'Complete missing details before creating a PDF.'}
               </div>
             )
           )}
@@ -733,6 +875,13 @@ export default function Desk() {
     )
   return (
     <div className="stack">
+      {page !== 'customers' && (
+        <p className="page-help">
+          {page === 'enquiries'
+            ? 'Open a customer request to check the details and prepare a price.'
+            : 'Select a quotation to review its PDF, send it or check when it was sent.'}
+        </p>
+      )}
       <div className="desk-line tools-desk">
         <input
           value={search}
@@ -754,12 +903,12 @@ export default function Desk() {
         )}
         {page === 'quotes' && (
           <button className="btn primary" onClick={() => go('enquiries')}>
-            <FileText /> Build from enquiry
+            <FileText /> Choose an enquiry
           </button>
         )}
         {page === 'enquiries' && (
           <a href="#welcome" className="btn primary">
-            <Plus /> Website form
+            <Plus /> Request a quote
           </a>
         )}
       </div>

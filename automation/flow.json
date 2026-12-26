@@ -12,7 +12,7 @@
         "height": 730,
         "color": 5
       },
-      "id": "1c9648fd-f8df-4d75-87d2-703e41ad0b01",
+      "id": "2ffa553c-9cb2-4640-8970-f57f18b303ac",
       "position": [
         -80,
         -450
@@ -28,7 +28,7 @@
         "height": 610,
         "color": 4
       },
-      "id": "504d2ad2-11fe-434c-b5c4-4b33300c15d9",
+      "id": "1bba6a3d-2335-45f2-990e-07085cc47258",
       "position": [
         620,
         -450
@@ -44,7 +44,7 @@
         "height": 615,
         "color": 6
       },
-      "id": "f3818357-67d0-4060-8803-02a06ab0884e",
+      "id": "74ffe1d8-2507-46b9-95d8-f18c028f0617",
       "position": [
         620,
         205
@@ -60,7 +60,7 @@
         "height": 580,
         "color": 3
       },
-      "id": "a5126941-ea67-41ac-b5e2-7a1424142f93",
+      "id": "70d5f533-cb5d-4d72-be00-f6c7489e163d",
       "position": [
         -80,
         865
@@ -77,12 +77,12 @@
         "responseMode": "lastNode",
         "options": {}
       },
-      "id": "cc669efe-29e5-4b22-8eb3-dfbd01a68101",
+      "id": "0c69913a-b3c3-475e-aef5-b52cd5f531fc",
       "position": [
         0,
         100
       ],
-      "webhookId": "9d82d61a-0483-4721-8c65-76767f21fd5d",
+      "webhookId": "7e5acdd3-7567-4588-82cb-e689d59c61f3",
       "credentials": {
         "httpHeaderAuth": {
           "name": "Flow · Private API",
@@ -111,7 +111,7 @@
           "downloadAttachments": false
         }
       },
-      "id": "03f39f12-9308-40e1-959f-a8c23e52bdcb",
+      "id": "65d01d9b-8caf-43a1-9bb5-c05b083b6eda",
       "position": [
         -475,
         -260
@@ -134,7 +134,7 @@
           "timeout": 125000
         }
       },
-      "id": "35945e71-03a6-489a-8483-61a07541cf7f",
+      "id": "3ddf56b8-b5cf-4573-9481-9db5c0eb1475",
       "position": [
         415,
         -260
@@ -158,7 +158,7 @@
           "queryBatching": "independently"
         }
       },
-      "id": "5cbb7b41-3c7b-45fe-b972-6eadee78e2c5",
+      "id": "6ad7a266-2b5b-43ef-86ed-3c77b4b52e21",
       "position": [
         410,
         100
@@ -184,7 +184,7 @@
           },
           "conditions": [
             {
-              "id": "d8abc6c0-d389-492b-9309-73f6c0f54a64",
+              "id": "f64a3b11-5051-4438-a424-db52b79b2a6b",
               "leftValue": "={{ $json.kind === 'intake' }}",
               "rightValue": "",
               "operator": {
@@ -198,7 +198,7 @@
         },
         "options": {}
       },
-      "id": "8c04ba9e-8e18-468e-8a97-e1f8bba074b7",
+      "id": "493d7520-5540-413c-bf4b-455392e58cb1",
       "position": [
         700,
         80
@@ -216,7 +216,7 @@
           "queryBatching": "independently"
         }
       },
-      "id": "770f3431-b6a1-46d0-bdaf-ed4ab52275f3",
+      "id": "d4cae3f0-9e3b-4bda-9f62-0f074449a28c",
       "position": [
         930,
         -140
@@ -242,7 +242,7 @@
           },
           "conditions": [
             {
-              "id": "d7d3be9c-75e7-4b0b-9c02-73bc346aeb50",
+              "id": "1916ae9b-fb28-46d2-baf9-137d6cc18bbd",
               "leftValue": "={{ !!$json.existing }}",
               "rightValue": "",
               "operator": {
@@ -256,7 +256,7 @@
         },
         "options": {}
       },
-      "id": "7e2a5368-d2bd-4e01-a660-918eb15a1a85",
+      "id": "0b3f6eba-c26b-47eb-b19d-a6608d441e69",
       "position": [
         1160,
         -140
@@ -278,7 +278,7 @@
           "timeout": 125000
         }
       },
-      "id": "66d999db-1ba3-4c8a-9fb8-225e857b16b1",
+      "id": "7c34a347-85ea-4be6-bb4a-45c57b5713c4",
       "position": [
         1390,
         -315
@@ -306,7 +306,7 @@
           "timeout": 125000
         }
       },
-      "id": "ff07c220-bbed-467d-a465-737f2b5c78ca",
+      "id": "bb3d3156-c074-4910-abf3-0074b6d0c13f",
       "position": [
         1390,
         -80
@@ -330,7 +330,7 @@
           "queryBatching": "independently"
         }
       },
-      "id": "6c8f7c0f-9dc4-4e0a-bf8f-b1f980f39fb8",
+      "id": "86461338-b61f-4c20-abd4-259fb9e783a6",
       "position": [
         1620,
         -80
@@ -356,7 +356,7 @@
           },
           "conditions": [
             {
-              "id": "da360369-085b-49e6-b261-e83372b316e3",
+              "id": "7b435ce3-c360-4d4f-87e3-17527040ccef",
               "leftValue": "={{ !!$json.shipment_id }}",
               "rightValue": "",
               "operator": {
@@ -370,7 +370,7 @@
         },
         "options": {}
       },
-      "id": "a2c76f41-4663-4f1c-be4f-54308ae5c242",
+      "id": "4a5b1791-7cfa-43f3-aefc-331da82b4658",
       "position": [
         1850,
         -80
@@ -392,7 +392,7 @@
           "timeout": 125000
         }
       },
-      "id": "ee055d03-5aa8-43be-9438-7e5263abe0d6",
+      "id": "ff602bc9-53c4-4136-a5f7-25d664553988",
       "position": [
         2070,
         -250
@@ -420,7 +420,7 @@
           "timeout": 125000
         }
       },
-      "id": "eac99e41-9d71-4f09-8235-7671f10981b8",
+      "id": "a29d7909-b7f0-48da-9a4e-2a45fc816b4f",
       "position": [
         2070,
         0
@@ -446,7 +446,7 @@
           },
           "conditions": [
             {
-              "id": "799af73d-1574-4c86-becb-4b9e93100024",
+              "id": "52fc158b-bea2-48d9-9b33-f3001cbd4a51",
               "leftValue": "={{ $json.kind.startsWith('task') }}",
               "rightValue": "",
               "operator": {
@@ -460,7 +460,7 @@
         },
         "options": {}
       },
-      "id": "a99606c9-9e1e-4ac3-83a5-2506520430bc",
+      "id": "670694d7-c1f8-4365-9b22-dce0c5661eda",
       "position": [
         950,
         380
@@ -482,7 +482,7 @@
           "timeout": 125000
         }
       },
-      "id": "f4a6b1b5-21cb-4088-b9c4-1a505db03cb2",
+      "id": "e20e02da-23bf-4afc-a347-aa209b9ca0ed",
       "position": [
         1210,
         310
@@ -508,7 +508,7 @@
           },
           "conditions": [
             {
-              "id": "555c3719-5a53-4e28-adf5-b8e66ddd5e65",
+              "id": "2ec84059-1908-4d4a-b259-335e76b1eedf",
               "leftValue": "={{ $json.kind === 'send' }}",
               "rightValue": "",
               "operator": {
@@ -522,7 +522,7 @@
         },
         "options": {}
       },
-      "id": "6ffdbcf4-5ac2-4cbd-b0dd-138e833c57fb",
+      "id": "de184d21-b5e2-4df3-b515-c09933bf3fcc",
       "position": [
         1210,
         600
@@ -544,7 +544,7 @@
           "timeout": 125000
         }
       },
-      "id": "b8d6577b-723f-41a9-95c1-bd3f320ebfb4",
+      "id": "73f172c3-e0a8-40ab-94a3-0c2a8c53c613",
       "position": [
         1510,
         430
@@ -572,7 +572,7 @@
           "timeout": 125000
         }
       },
-      "id": "af31d6e2-cd4c-4558-8895-5759176593cb",
+      "id": "7d7537cc-dcc1-4a84-b72f-f9cb17a6e7f5",
       "position": [
         1510,
         655
@@ -598,7 +598,7 @@
           ]
         }
       },
-      "id": "bfa8fe5b-cc2f-458e-84e2-3aa122a1e841",
+      "id": "f280a64d-2623-401d-970b-998406bdd622",
       "position": [
         0,
         1030
@@ -620,7 +620,7 @@
           "timeout": 125000
         }
       },
-      "id": "2b59c7b8-1ad1-4a92-9f2f-929336e8a6fe",
+      "id": "f2e3dcdf-9ad5-42cb-a3d6-76ae48ef04e3",
       "position": [
         250,
         1250
@@ -641,7 +641,7 @@
         "query": "SELECT COALESCE(json_agg(json_build_object('id',id,'demo',demo)),'[]'::json) AS tasks FROM flow_due",
         "options": {}
       },
-      "id": "5ca3938d-6fd9-484c-8369-9c0d1875f39a",
+      "id": "f2ad9440-cd04-4967-92a0-b6a08c9d5c67",
       "position": [
         250,
         1030
@@ -667,7 +667,7 @@
           },
           "conditions": [
             {
-              "id": "cc375498-503e-4986-ae59-7ebd47b05f16",
+              "id": "48bd682e-bea2-436f-a0b5-ec917a02e147",
               "leftValue": "={{ $json.tasks.length > 0 }}",
               "rightValue": "",
               "operator": {
@@ -681,7 +681,7 @@
         },
         "options": {}
       },
-      "id": "3216ada5-0f49-4ad1-aee8-d0a6d96f9790",
+      "id": "0494e18a-2e9a-47f1-9b7b-bc550733978e",
       "position": [
         530,
         1030
@@ -703,7 +703,7 @@
           "timeout": 125000
         }
       },
-      "id": "58583417-0b58-4852-8019-4fcc1717ec83",
+      "id": "07fe6c40-b09a-4071-a00c-d56b218b0629",
       "position": [
         820,
         1005
@@ -725,7 +725,7 @@
         "height": 740,
         "color": 5
       },
-      "id": "6085ee16-e081-449c-a496-aca077c41780",
+      "id": "e2d32b6a-eaf6-4cca-b606-21d082ce5c8e",
       "position": [
         2360,
         -450
@@ -745,7 +745,7 @@
           },
           "conditions": [
             {
-              "id": "42d7b26b-c251-4be8-8330-cb8fcbff1896",
+              "id": "d9a336e5-0559-44d8-b3fa-7f6358b0338b",
               "leftValue": "={{ !!$json.milog_job }}",
               "rightValue": "",
               "operator": {
@@ -759,7 +759,7 @@
         },
         "options": {}
       },
-      "id": "749e275d-5299-42e5-84da-881ff7b946bd",
+      "id": "b563a265-8018-4339-88e8-439d8d5cf597",
       "position": [
         2440,
         -200
@@ -776,12 +776,12 @@
         "responseMode": "lastNode",
         "options": {}
       },
-      "id": "c9cad241-0c4d-4d6d-a22f-e4d71e8f7590",
+      "id": "8fa2eda3-4a34-4458-8c31-1d339efe4f91",
       "position": [
         2440,
         60
       ],
-      "webhookId": "982c1eae-8fda-4d44-9717-97685a770ba0",
+      "webhookId": "33e59593-2373-4e0a-b59c-9cdf39c313e1",
       "credentials": {
         "httpHeaderAuth": {
           "name": "Flow · Private API",
@@ -805,7 +805,7 @@
           "timeout": 125000
         }
       },
-      "id": "f692eda3-8ec6-4880-8ed7-7b6c3002558d",
+      "id": "9d9b12f6-92d9-4c41-8eec-3c7b62811497",
       "position": [
         2860,
         -90
@@ -831,7 +831,7 @@
           },
           "conditions": [
             {
-              "id": "3de1fc02-eb39-4753-b12d-852f6b72fa63",
+              "id": "6ec33327-d9b7-4efb-b25b-4cdfebe6b499",
               "leftValue": "={{ ($json.subject || $json.Subject || \"\").toUpperCase().includes(\"ML-10001\") }}",
               "rightValue": "",
               "operator": {
@@ -845,7 +845,7 @@
         },
         "options": {}
       },
-      "id": "19069643-0382-436b-9310-3fda793230ca",
+      "id": "f37558cb-aa36-495f-a665-b292208a8ab5",
       "position": [
         200,
         -260
@@ -857,11 +857,11 @@
       "typeVersion": 1,
       "parameters": {
         "content": "## 06  ·  Gmail delivery\nValidate the exact approved reply or a new scoped status question. Verify the account and thread. Reserve one message, send once and record Gmail’s receipt. No automatic retry.",
-        "width": 2420,
-        "height": 740,
+        "width": 2850,
+        "height": 790,
         "color": 2
       },
-      "id": "20515545-66fd-4a6a-8959-381b2d91f3a9",
+      "id": "28868fc0-e16b-46bb-a12d-7bcb78a512cd",
       "position": [
         1820,
         335
@@ -878,12 +878,12 @@
         "responseMode": "lastNode",
         "options": {}
       },
-      "id": "dcc8b9cd-e00a-479a-a97f-9857a3205ff9",
+      "id": "335a6736-9499-49e6-966e-2c0fbbc16922",
       "position": [
         1880,
         835
       ],
-      "webhookId": "6393cfee-cc92-4a54-af4b-93eaa7a3725a",
+      "webhookId": "b82e6abd-4919-44a9-8545-42c2a74011f8",
       "credentials": {
         "httpHeaderAuth": {
           "name": "Flow · Private API",
@@ -905,7 +905,7 @@
           },
           "conditions": [
             {
-              "id": "a0d2d86d-0505-429e-9947-fad2bafa3e1c",
+              "id": "bc3237cf-9cad-4b27-95af-c600e19a5bff",
               "leftValue": "={{ !!$json.gmail_job }}",
               "rightValue": "",
               "operator": {
@@ -919,7 +919,7 @@
         },
         "options": {}
       },
-      "id": "043e477a-94a1-43b6-83f2-9b09e9e3e398",
+      "id": "79d97bb0-9ad8-48ee-824e-05d5069fe725",
       "position": [
         1880,
         540
@@ -941,7 +941,7 @@
           "timeout": 125000
         }
       },
-      "id": "56f78342-8ca7-4ab3-86c4-0b14f8a24e91",
+      "id": "2c9eae83-0cf1-4687-878d-8350cd1850f6",
       "position": [
         2130,
         675
@@ -967,7 +967,7 @@
           },
           "conditions": [
             {
-              "id": "057b27a2-7271-4382-b2bc-fc677b96bd9f",
+              "id": "cb6f1a70-fec9-4d77-bf60-3c947e4a4605",
               "leftValue": "={{ !!$json.originalId }}",
               "rightValue": "",
               "operator": {
@@ -981,7 +981,7 @@
         },
         "options": {}
       },
-      "id": "def0e162-fd78-4cff-b373-3604f5d8c845",
+      "id": "0eba3ba1-6118-49b5-9029-47d4a24916aa",
       "position": [
         2360,
         675
@@ -1001,7 +1001,7 @@
           "downloadAttachments": false
         }
       },
-      "id": "9af113fe-a029-42ab-bc42-e887ba41cda5",
+      "id": "68ad5ebd-6f83-4845-a2a6-532b18be242b",
       "position": [
         2680,
         565
@@ -1020,12 +1020,12 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ {id:$('Validate Gmail job').item.json.id,original:{id:$json.id,threadId:$json.threadId,headers:$json.headers || null,from:$json.from?.value || [],to:$json.to?.value || [],errorKind:String($json.error?.message || $json.error || '').slice(0,200) } } }}",
+        "jsonBody": "={{ {id:$('Validate Gmail job').item.json.id,attachmentSupport:'pdf-v1',original:{id:$json.id,threadId:$json.threadId,headers:$json.headers || null,from:$json.from?.value || [],to:$json.to?.value || [],errorKind:String($json.error?.message || $json.error || '').slice(0,200) } } }}",
         "options": {
           "timeout": 125000
         }
       },
-      "id": "9e6cd844-33fe-45bc-95c9-10170f77f898",
+      "id": "4aef0c54-c7d4-4cc0-b88d-6ca2e3db01cb",
       "position": [
         3030,
         565
@@ -1051,7 +1051,7 @@
           },
           "conditions": [
             {
-              "id": "1841d475-b172-494a-8575-152e90ef2127",
+              "id": "d072aad1-ae9d-4d7e-8e29-58781158fbdf",
               "leftValue": "={{ !!$json.text && !!$json.originalId && !!$json.threadId }}",
               "rightValue": "",
               "operator": {
@@ -1065,7 +1065,7 @@
         },
         "options": {}
       },
-      "id": "c3095632-e6dd-4803-bede-97c8edab41fd",
+      "id": "4f05167b-7584-4787-83e3-94a7b9c07bb3",
       "position": [
         3260,
         565
@@ -1086,10 +1086,10 @@
           "replyToSenderOnly": true
         }
       },
-      "id": "5f9e331b-8788-4058-b43c-0e80a238ef78",
+      "id": "e8b0b6f8-a3d5-4169-b666-896cdc407eb5",
       "position": [
-        3500,
-        505
+        3940,
+        780
       ],
       "retryOnFail": false,
       "onError": "continueRegularOutput"
@@ -1110,10 +1110,10 @@
           "timeout": 125000
         }
       },
-      "id": "4ea4f0b8-b8df-439a-9c43-e01b0cd7e7b7",
+      "id": "cf06f665-5b71-4cc1-a459-5a9737abed7a",
       "position": [
-        3740,
-        505
+        4320,
+        645
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -1127,14 +1127,97 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "parameters": {},
-      "id": "331159c9-22b1-40e4-8b77-a3bf6e29dc29",
+      "id": "eee095b0-c1d6-4749-8398-643371ae1321",
       "position": [
         3500,
         860
       ]
     },
     {
-      "name": "Guide 43",
+      "name": "Quotation PDF?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a4716ae7-557d-4fb2-867c-348da05a532c",
+              "leftValue": "={{ !!$json.pdf }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "88e219da-d898-4ff6-941c-367ce969c8e6",
+      "position": [
+        3500,
+        535
+      ]
+    },
+    {
+      "name": "Prepare PDF attachment",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "pdf",
+        "binaryPropertyName": "quotation",
+        "options": {
+          "fileName": "={{ $json.filename }}",
+          "mimeType": "application/pdf"
+        }
+      },
+      "id": "590de720-7b37-4e1a-8311-f7fc801803b8",
+      "position": [
+        3730,
+        505
+      ]
+    },
+    {
+      "name": "Gmail · Reply with PDF",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "reply",
+        "messageId": "={{ $('Reserve verified reply').item.json.originalId }}",
+        "emailType": "text",
+        "message": "={{ $('Reserve verified reply').item.json.text }}",
+        "options": {
+          "replyToSenderOnly": true,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "quotation"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d870dfdc-da61-4c32-b6b4-48004e8e9aef",
+      "position": [
+        4000,
+        505
+      ],
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Guide 46",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "parameters": {
@@ -1143,7 +1226,7 @@
         "height": 515,
         "color": 6
       },
-      "id": "4625564d-a231-4d2a-b8bb-bd3287caa14c",
+      "id": "5c5ee568-d6d4-4090-9cd5-456349c860b6",
       "position": [
         -82,
         -1010
@@ -1163,7 +1246,7 @@
           },
           "conditions": [
             {
-              "id": "9b50b3b6-0773-420f-8fff-7c8344f31513",
+              "id": "58dde413-cb56-416c-aff4-805eadd4b86f",
               "leftValue": "={{ /(?:^|[^A-Z0-9_-])FLOW-QUOTE(?:$|[^A-Z0-9_-])/i.test($json.subject || $json.Subject || \"\") }}",
               "rightValue": "",
               "operator": {
@@ -1177,7 +1260,7 @@
         },
         "options": {}
       },
-      "id": "29e4e2e8-bb66-4821-bc07-4f50c50a676d",
+      "id": "3470ad27-81d6-4f77-a0a8-a9eb04ec06a0",
       "position": [
         -230,
         -285
@@ -1199,7 +1282,7 @@
           "timeout": 125000
         }
       },
-      "id": "c721b3a8-b944-4591-b938-bb502001fcef",
+      "id": "c89f0334-a867-4431-996c-27308101e66a",
       "position": [
         100,
         -750
@@ -1222,12 +1305,12 @@
         "responseMode": "lastNode",
         "options": {}
       },
-      "id": "8568738c-175f-4e42-a250-197506931f73",
+      "id": "f2e0209e-240a-40f4-aac8-bffa07ff9fab",
       "position": [
         480,
         -750
       ],
-      "webhookId": "a29801e0-9d0f-4fd1-a203-4ac217e3cc0e",
+      "webhookId": "b6a123c0-8afc-4a1d-9093-0dab640c0054",
       "credentials": {
         "httpHeaderAuth": {
           "name": "Flow · Private API",
@@ -1251,7 +1334,7 @@
           "timeout": 125000
         }
       },
-      "id": "10f45ce2-dea8-4664-8c1e-dea4cdb1decc",
+      "id": "68a54269-444f-490c-ade3-25fbe02c816a",
       "position": [
         790,
         -750
@@ -1277,7 +1360,7 @@
           },
           "conditions": [
             {
-              "id": "944178c9-c1c1-4ed4-87ca-c2537786dc3e",
+              "id": "fa0c8582-e54a-462c-9b3b-ff94b39c4dd2",
               "leftValue": "={{ !!$json.gmail_job }}",
               "rightValue": "",
               "operator": {
@@ -1291,7 +1374,7 @@
         },
         "options": {}
       },
-      "id": "1c248248-b39c-4b7b-bfbc-c8033e35a883",
+      "id": "e36ffaa7-5472-44e6-9e07-0fbe0fcf7647",
       "position": [
         1270,
         -750
@@ -1302,7 +1385,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "parameters": {},
-      "id": "ad4c0a93-694c-4259-9a66-f4138b200466",
+      "id": "4203f841-4baf-4453-8b64-0454c3051c7d",
       "position": [
         1580,
         -620
@@ -1324,7 +1407,7 @@
           "timeout": 125000
         }
       },
-      "id": "1a65ed01-2840-41c1-89df-303570ac648f",
+      "id": "18caf0c7-c1cc-48a8-ba8c-7f847436976e",
       "position": [
         600,
         1250
@@ -1590,7 +1673,7 @@
       "main": [
         [
           {
-            "node": "Gmail · Send in thread",
+            "node": "Quotation PDF?",
             "type": "main",
             "index": 0
           }
@@ -1671,6 +1754,46 @@
         [
           {
             "node": "Ready to send once?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quotation PDF?": {
+      "main": [
+        [
+          {
+            "node": "Prepare PDF attachment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail · Send in thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare PDF attachment": {
+      "main": [
+        [
+          {
+            "node": "Gmail · Reply with PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail · Reply with PDF": {
+      "main": [
+        [
+          {
+            "node": "Record Gmail receipt",
             "type": "main",
             "index": 0
           }

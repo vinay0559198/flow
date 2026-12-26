@@ -1,40 +1,5 @@
 import React from 'react'
-import { Mail, ClipboardCheck, Clock3, ListTodo, ArrowUpRight, Globe2 } from 'lucide-react'
 import { useApp, MailRows, TaskRows, Timeline, More } from './shared'
-const metrics = [
-  ['inbox', 'New emails', Mail, 'blue', [4, 7, 6, 9, 6, 8, 8, 11, 10, 12, 9, 11, 10, 13]],
-  [
-    'approvals',
-    'Pending approvals',
-    ClipboardCheck,
-    'purple',
-    [2, 4, 3, 5, 5, 7, 4, 6, 5, 6, 8, 6, 7, 7],
-  ],
-  ['tasks', 'Open tasks', ListTodo, 'teal', [5, 7, 7, 10, 8, 7, 9, 10, 8, 9, 11, 9, 10, 13]],
-  ['overdue', 'Overdue follow-ups', Clock3, 'red', [1, 2, 1, 1, 2, 3, 2, 1, 2, 2, 1, 1, 2, 1]],
-]
-function Spark({ values, id }) {
-  const max = Math.max(...values) + 1,
-    min = Math.min(...values) - 1
-  const points = values.map((n, i) => [i * 8, 39 - ((n - min) * 38) / (max - min)])
-  let path = 'M' + points[0]
-  for (let i = 1; i < points.length; i++) {
-    const [x, y] = points[i]
-    path += ' C' + (x - 4) + ',' + points[i - 1][1] + ' ' + (x - 4) + ',' + y + ' ' + x + ',' + y
-  }
-  return (
-    <svg className="spark" viewBox="0 0 112 44" aria-label="Sample activity trend">
-      <defs>
-        <linearGradient id={id} x2="0" y2="1">
-          <stop stopColor="currentColor" stopOpacity=".20" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={path + ' L112,44 L0,44 Z'} fill={'url(#' + id + ')'} />
-      <path d={path} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  )
-}
 const ports = {
   'Los Angeles': [-118, 34],
   'New York': [-74, 41],
@@ -107,40 +72,10 @@ function World({ active }) {
 }
 export default function Dashboard() {
   const { d, go } = useApp()
-  const hasExamples = d.mode === 'sample' && d.shipments.some((s) => s.source === 'Sample')
   const active = d.shipments.filter((s) => s.status !== 'Delivered')
   const open = d.tasks.filter((t) => t.status === 'OPEN')
   return (
     <>
-      <div className="metrics">
-        {metrics.map(([key, title, Icon, color, trend]) => (
-          <button
-            key={key}
-            className={'card metric ' + color}
-            onClick={() =>
-              go(
-                key === 'overdue' ? 'tasks' : key,
-                key === 'overdue' ? 'Overdue' : key === 'inbox' ? 'Unread' : '',
-              )
-            }
-          >
-            <div className="flex items-center gap-2.5">
-              <span className="metricIcon">
-                <Icon size={18} />
-              </span>
-              {title}
-            </div>
-            <div className="stat">
-              {d.counts[key]}
-              {hasExamples ? (
-                <Spark id={'a' + key} values={[...trend, d.counts[key]]} />
-              ) : (
-                <ArrowUpRight size={18} />
-              )}
-            </div>
-          </button>
-        ))}
-      </div>
       <div className="overview">
         <section className="card recent">
           <header>

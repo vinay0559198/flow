@@ -263,8 +263,8 @@ connect(pending, remind)
 note(
   1820,
   335,
-  2420,
-  740,
+  2850,
+  790,
   2,
   '## 06  ·  Gmail delivery\nValidate the exact approved reply or a new scoped status question. Verify the account and thread. Reserve one message, send once and record Gmail’s receipt. No automatic retry.',
 )
@@ -315,7 +315,7 @@ const reserve = api(
   3030,
   565,
   'gmail-prepare',
-  "{id:$('Validate Gmail job').item.json.id,original:{id:$json.id,threadId:$json.threadId,headers:$json.headers || null,from:$json.from?.value || [],to:$json.to?.value || [],errorKind:String($json.error?.message || $json.error || '').slice(0,200) } }",
+  "{id:$('Validate Gmail job').item.json.id,attachmentSupport:'pdf-v1',original:{id:$json.id,threadId:$json.threadId,headers:$json.headers || null,from:$json.from?.value || [],to:$json.to?.value || [],errorKind:String($json.error?.message || $json.error || '').slice(0,200) } }",
 )
 const approved = branch(
   'Ready to send once?',
@@ -327,8 +327,8 @@ const sendOnce = add(
   'Gmail · Send in thread',
   'gmail',
   2.1,
-  3500,
-  505,
+  3940,
+  780,
   {
     authentication: 'oAuth2',
     resource: 'message',
@@ -342,8 +342,8 @@ const sendOnce = add(
 )
 const receipt = api(
   'Record Gmail receipt',
-  3740,
-  505,
+  4320,
+  645,
   'gmail-receipt',
   "{id:$('Reserve verified reply').item.json.id,messageId:$json.id || '',threadId:$json.threadId || ''}",
 )
@@ -357,7 +357,38 @@ connect(startSend, authorized)
 connect(authorized, source)
 connect(source, reserve)
 connect(reserve, approved)
-connect(approved, sendOnce)
+const attachment = branch('Quotation PDF?', 3500, 535, '!!$json.pdf')
+const convert = add('Prepare PDF attachment', 'convertToFile', 1.2, 3730, 505, {
+  operation: 'toBinary',
+  sourceProperty: 'pdf',
+  binaryPropertyName: 'quotation',
+  options: { fileName: '={{ $json.filename }}', mimeType: 'application/pdf' },
+})
+const sendPDF = add(
+  'Gmail · Reply with PDF',
+  'gmail',
+  2.1,
+  4000,
+  505,
+  {
+    authentication: 'oAuth2',
+    resource: 'message',
+    operation: 'reply',
+    messageId: "={{ $('Reserve verified reply').item.json.originalId }}",
+    emailType: 'text',
+    message: "={{ $('Reserve verified reply').item.json.text }}",
+    options: {
+      replyToSenderOnly: true,
+      attachmentsUi: { attachmentsBinary: [{ property: 'quotation' }] },
+    },
+  },
+  { retryOnFail: false, onError: 'continueRegularOutput' },
+)
+connect(approved, attachment)
+connect(attachment, convert)
+connect(convert, sendPDF)
+connect(sendPDF, receipt)
+connect(attachment, sendOnce, 1)
 connect(sendOnce, receipt)
 
 // The quote branch handles its own timestamp and sender checks and never enters shipment automation.
