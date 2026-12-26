@@ -1,0 +1,1504 @@
+{
+  "id": "Flow26Ops",
+  "name": "Flow • Email, approvals & follow-ups",
+  "nodes": [
+    {
+      "name": "Guide 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 01  ·  Intake\nWeb app events carry a job ID only. Enable Gmail after connecting OAuth and publishing the workflow.",
+        "width": 670,
+        "height": 730,
+        "color": 5
+      },
+      "id": "b88fc977-e0a1-452b-9ff3-0da178595f34",
+      "position": [
+        -80,
+        -450
+      ]
+    },
+    {
+      "name": "Guide 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 02  ·  Email intelligence\nCheck message ID → classify with local Ollama → verify customer and shipment → prepare a reply or request manual matching.",
+        "width": 1690,
+        "height": 610,
+        "color": 4
+      },
+      "id": "3eeefaba-e544-49a6-92e3-215fec26c170",
+      "position": [
+        620,
+        -450
+      ]
+    },
+    {
+      "name": "Guide 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 03  ·  Employee actions\nThe API locks each job and validates employee permissions, approval and version again before acting.",
+        "width": 1190,
+        "height": 615,
+        "color": 6
+      },
+      "id": "ece66f0b-af3a-4c6b-b7f4-62acac5249f6",
+      "position": [
+        620,
+        205
+      ]
+    },
+    {
+      "name": "Guide 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 04  ·  Follow-ups\nSync MiLog requests and notify employees once per overdue task.",
+        "width": 1240,
+        "height": 580,
+        "color": 3
+      },
+      "id": "aac90f86-b39a-4ed5-b712-4adfac3dab1c",
+      "position": [
+        -80,
+        865
+      ]
+    },
+    {
+      "name": "Web app event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "flow-v1-event",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "6226e81a-06c3-4e83-81bf-45f57c5de1fa",
+      "position": [
+        0,
+        100
+      ],
+      "webhookId": "b872e27a-294b-48c2-a2bc-370d9bf92e5e",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Gmail · connect OAuth",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "in:inbox -from:me subject:\"ML-10001\"",
+          "readStatus": "both"
+        },
+        "options": {
+          "downloadAttachments": false
+        }
+      },
+      "id": "1e2d02b4-aa59-43a3-b57f-2d663565f33d",
+      "position": [
+        0,
+        -260
+      ],
+      "disabled": true
+    },
+    {
+      "name": "Normalize Gmail message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/gmail",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { message:$json, attachments: Object.values($binary || {}).map(b => b.fileName || \"Attachment\") } }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "d407953b-ce91-4326-bd5b-a3808c0d5b7f",
+      "position": [
+        415,
+        -260
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Load authorized job",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, kind, message_id FROM flow_queue WHERE id=$1::uuid",
+        "options": {
+          "queryReplacement": "={{ [$json.body?.id || $json.id] }}",
+          "queryBatching": "independently"
+        }
+      },
+      "id": "fc1d6b13-72e7-4ebe-bdff-16edcabe3e0c",
+      "position": [
+        410,
+        100
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Flow · Read-only views",
+          "id": "FFlowReader2026A"
+        }
+      }
+    },
+    {
+      "name": "Incoming email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b17a1911-fef6-4bf3-9f01-5e68c20fd192",
+              "leftValue": "={{ $json.kind === 'intake' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "657bca41-131d-47a7-aaf3-8de7642e76c3",
+      "position": [
+        700,
+        80
+      ]
+    },
+    {
+      "name": "Check message ID",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT q.id, m.id AS existing FROM flow_queue q LEFT JOIN flow_messages m ON m.demo=q.demo AND m.message_id=q.message_id WHERE q.id=$1::uuid",
+        "options": {
+          "queryReplacement": "={{ [$json.id] }}",
+          "queryBatching": "independently"
+        }
+      },
+      "id": "7f35fd38-957e-420c-aa8e-0de8f1c440f0",
+      "position": [
+        930,
+        -140
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Flow · Read-only views",
+          "id": "FFlowReader2026A"
+        }
+      }
+    },
+    {
+      "name": "Already received?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6defd681-43ef-457a-90a6-9f682ffcb680",
+              "leftValue": "={{ !!$json.existing }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "eefdff14-fb84-4dad-a1ea-3dcaa25f7c2f",
+      "position": [
+        1160,
+        -140
+      ]
+    },
+    {
+      "name": "Return original record",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/duplicate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { id: $json.id } }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "7c8ffdbd-cb2b-42b0-a08d-84b7f9007a16",
+      "position": [
+        1390,
+        -315
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Classify + parse JSON",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/classify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { id: $json.id } }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "2a369375-3f78-4278-a1fe-8969c687a760",
+      "position": [
+        1390,
+        -80
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Match reference + sender",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT q.id, m.shipment_id FROM flow_queue q LEFT JOIN flow_matches m ON q.id=m.id WHERE q.id=$1::uuid",
+        "options": {
+          "queryReplacement": "={{ [$json.id] }}",
+          "queryBatching": "independently"
+        }
+      },
+      "id": "c11e8663-7484-488b-b9c7-de5d708233e0",
+      "position": [
+        1620,
+        -80
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Flow · Read-only views",
+          "id": "FFlowReader2026A"
+        }
+      }
+    },
+    {
+      "name": "Verified shipment?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e78a5b39-0ece-40dd-8ca5-8889998c991f",
+              "leftValue": "={{ !!$json.shipment_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8692e6e8-aadf-4a5c-9f7b-ac0543d2e515",
+      "position": [
+        1850,
+        -80
+      ]
+    },
+    {
+      "name": "Draft reply + save",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/draft",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {id:$json.id, shipment_id:$json.shipment_id} }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "d9fc6470-7670-4423-848e-75ebb9b79538",
+      "position": [
+        2070,
+        -250
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Create matching task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/unmatched",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { id: $json.id } }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "c6cab0d5-2e56-4ee2-91b4-3f024107cfdb",
+      "position": [
+        2070,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Task action?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7599acdd-5ca3-451a-a78e-839de3896d5c",
+              "leftValue": "={{ $json.kind.startsWith('task') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "272b75d8-9025-405a-a46e-be33e40eac1f",
+      "position": [
+        950,
+        380
+      ]
+    },
+    {
+      "name": "Assign or resolve task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { id: $json.id } }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "85033a04-1c71-4bfd-abd7-9ba7c8ff5f73",
+      "position": [
+        1210,
+        310
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Send request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "20896ec4-59f6-41d6-8edf-92e80ae95b6f",
+              "leftValue": "={{ $json.kind === 'send' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dcd23c89-1e00-4051-b04e-a30922de80cf",
+      "position": [
+        1210,
+        600
+      ]
+    },
+    {
+      "name": "Check approval + deliver",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/send",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { id: $json.id } }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "2733d59e-7b23-435a-b381-cb9f834bb842",
+      "position": [
+        1510,
+        430
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Edit, review or link",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/review",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { id: $json.id } }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "a7acceef-840b-4d49-9b9e-413ad9609753",
+      "position": [
+        1510,
+        655
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Every 30 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "c81ffdc7-8a6c-4919-be52-a2ec91f07857",
+      "position": [
+        0,
+        1030
+      ]
+    },
+    {
+      "name": "Sync MiLog requests",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/milog",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {} }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "f5d7cbd4-5290-4b40-aa88-5083ea2403df",
+      "position": [
+        250,
+        1250
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Find overdue tasks",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COALESCE(json_agg(json_build_object('id',id,'demo',demo)),'[]'::json) AS tasks FROM flow_due",
+        "options": {}
+      },
+      "id": "96886f46-38d6-49ab-bc87-d93cec7a166c",
+      "position": [
+        250,
+        1030
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Flow · Read-only views",
+          "id": "FFlowReader2026A"
+        }
+      }
+    },
+    {
+      "name": "Reminders due?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "caa43c4b-86fe-4a32-852f-856c1ae3dc6c",
+              "leftValue": "={{ $json.tasks.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6acdd3aa-6082-4251-9aef-36f1c686638b",
+      "position": [
+        530,
+        1030
+      ]
+    },
+    {
+      "name": "Notify assignees",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/reminders",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { tasks:$json.tasks } }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "90ad72b3-ed38-47d1-95ea-d44d9ed2a907",
+      "position": [
+        820,
+        1005
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Guide 27",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 05  ·  MiLog requests\nOnly verified live Gmail matches and manager-confirmed requests are eligible. One quote per shipment. Refresh the register after linking.",
+        "width": 875,
+        "height": 740,
+        "color": 5
+      },
+      "id": "1d48cbbf-070d-45d2-8b0c-d5a6bb0204ff",
+      "position": [
+        2360,
+        -450
+      ]
+    },
+    {
+      "name": "MiLog job ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d4c358be-9769-4afd-a16d-e406cae9604d",
+              "leftValue": "={{ !!$json.milog_job }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6c51c5df-6012-4f13-94f0-c72e1a2c2cbe",
+      "position": [
+        2440,
+        -200
+      ]
+    },
+    {
+      "name": "Manager · MiLog request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "flow-v1-milog",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "5f6ac14a-a7bd-40fe-9a13-85427f6ec39b",
+      "position": [
+        2440,
+        60
+      ],
+      "webhookId": "39614aed-871a-4918-bee4-89cdc872e848",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Create or link MiLog request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/milog-write",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { id:$json.milog_job || $json.body?.id } }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "69fa971a-359d-46dd-bea3-e7aff4d0725e",
+      "position": [
+        2860,
+        -90
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Test subject only?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e3e9d0a6-0cc7-4db4-b6ee-359cc71ec3bb",
+              "leftValue": "={{ ($json.subject || $json.Subject || \"\").toUpperCase().includes(\"ML-10001\") }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "feec5879-b656-4503-b039-ac3f05b8f6f1",
+      "position": [
+        200,
+        -260
+      ]
+    },
+    {
+      "name": "Guide 32",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 06  ·  Gmail delivery\nValidate the exact approved reply or a new scoped status question. Verify the account and thread. Reserve one message, send once and record Gmail’s receipt. No automatic retry.",
+        "width": 2420,
+        "height": 740,
+        "color": 2
+      },
+      "id": "464ab88b-3637-41f4-86a8-d5b66d010893",
+      "position": [
+        1820,
+        335
+      ]
+    },
+    {
+      "name": "Manager · Gmail reply",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "flow-v1-gmail",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "507acfd3-4ca8-4576-af0d-a2e75efd408f",
+      "position": [
+        1880,
+        835
+      ],
+      "webhookId": "09e2964f-5a7c-4413-ad3c-b1ec7d8ea4f8",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Status reply ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c5a2bd2e-434b-4eda-adfb-18f2b6c9ed89",
+              "leftValue": "={{ !!$json.gmail_job }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "61ba6dbc-2277-4bd2-ae3c-88519cfd14e0",
+      "position": [
+        1880,
+        540
+      ]
+    },
+    {
+      "name": "Validate Gmail job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/gmail-start",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {id:$json.gmail_job || $json.body?.id} }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "bf5ec185-6b1b-4d44-a455-dcaaeaab41cb",
+      "position": [
+        2130,
+        675
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Gmail job valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00835680-6e21-483d-b204-f7d590668b84",
+              "leftValue": "={{ !!$json.originalId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b7fd4e4c-e5cf-42f9-8e25-9e9edecc04be",
+      "position": [
+        2360,
+        675
+      ]
+    },
+    {
+      "name": "Read original headers",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "get",
+        "messageId": "={{ $json.originalId }}",
+        "simple": false,
+        "options": {
+          "downloadAttachments": false
+        }
+      },
+      "id": "11bdeb03-7bb9-42b6-aaba-809b7f886abd",
+      "position": [
+        2680,
+        565
+      ],
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Reserve verified reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/gmail-prepare",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {id:$('Validate Gmail job').item.json.id,original:{id:$json.id,threadId:$json.threadId,headers:$json.headers || null,from:$json.from?.value || [],to:$json.to?.value || [],errorKind:String($json.error?.message || $json.error || '').slice(0,200) } } }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "62f895b2-09e9-40ac-ba0b-ed98c154445d",
+      "position": [
+        3030,
+        565
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Ready to send once?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "be8682cc-9c2e-40cf-a30c-01df1fd8a404",
+              "leftValue": "={{ !!$json.text && !!$json.originalId && !!$json.threadId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ebd232ec-bdef-49bb-bc94-704c1a1175cb",
+      "position": [
+        3260,
+        565
+      ]
+    },
+    {
+      "name": "Gmail · Send in thread",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "reply",
+        "messageId": "={{ $json.originalId }}",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {
+          "replyToSenderOnly": true
+        }
+      },
+      "id": "f33d1376-e8f9-4273-bdd8-20bb0b6f46ef",
+      "position": [
+        3500,
+        505
+      ],
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Record Gmail receipt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/gmail-receipt",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {id:$('Reserve verified reply').item.json.id,messageId:$json.id || '',threadId:$json.threadId || ''} }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "44fb7bc9-974d-4818-b85a-9b15819081a5",
+      "position": [
+        3740,
+        505
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "No email sent",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "09f2cb7f-8ac5-4e58-be04-b9f913c60096",
+      "position": [
+        3500,
+        860
+      ]
+    }
+  ],
+  "connections": {
+    "Every 30 minutes": {
+      "main": [
+        [
+          {
+            "node": "Sync MiLog requests",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find overdue tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft reply + save": {
+      "main": [
+        [
+          {
+            "node": "MiLog job ready?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Status reply ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MiLog job ready?": {
+      "main": [
+        [
+          {
+            "node": "Create or link MiLog request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manager · MiLog request": {
+      "main": [
+        [
+          {
+            "node": "Create or link MiLog request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Web app event": {
+      "main": [
+        [
+          {
+            "node": "Load authorized job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail · connect OAuth": {
+      "main": [
+        [
+          {
+            "node": "Test subject only?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test subject only?": {
+      "main": [
+        [
+          {
+            "node": "Normalize Gmail message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Gmail message": {
+      "main": [
+        [
+          {
+            "node": "Load authorized job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load authorized job": {
+      "main": [
+        [
+          {
+            "node": "Incoming email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Incoming email?": {
+      "main": [
+        [
+          {
+            "node": "Check message ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Task action?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check message ID": {
+      "main": [
+        [
+          {
+            "node": "Already received?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already received?": {
+      "main": [
+        [
+          {
+            "node": "Return original record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify + parse JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify + parse JSON": {
+      "main": [
+        [
+          {
+            "node": "Match reference + sender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match reference + sender": {
+      "main": [
+        [
+          {
+            "node": "Verified shipment?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verified shipment?": {
+      "main": [
+        [
+          {
+            "node": "Draft reply + save",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create matching task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task action?": {
+      "main": [
+        [
+          {
+            "node": "Assign or resolve task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send request?": {
+      "main": [
+        [
+          {
+            "node": "Check approval + deliver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit, review or link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find overdue tasks": {
+      "main": [
+        [
+          {
+            "node": "Reminders due?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reminders due?": {
+      "main": [
+        [
+          {
+            "node": "Notify assignees",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready to send once?": {
+      "main": [
+        [
+          {
+            "node": "Gmail · Send in thread",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No email sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail job valid?": {
+      "main": [
+        [
+          {
+            "node": "Read original headers",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No email sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status reply ready?": {
+      "main": [
+        [
+          {
+            "node": "Validate Gmail job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manager · Gmail reply": {
+      "main": [
+        [
+          {
+            "node": "Validate Gmail job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Gmail job": {
+      "main": [
+        [
+          {
+            "node": "Gmail job valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read original headers": {
+      "main": [
+        [
+          {
+            "node": "Reserve verified reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserve verified reply": {
+      "main": [
+        [
+          {
+            "node": "Ready to send once?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail · Send in thread": {
+      "main": [
+        [
+          {
+            "node": "Record Gmail receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "executionTimeout": 300
+  }
+}
