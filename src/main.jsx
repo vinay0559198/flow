@@ -32,45 +32,29 @@ import Dashboard from './Dashboard'
 import Pages from './Pages'
 import Dialog from './Dialog'
 
-function Login({ login }) {
-  const [err, set] = useState('')
-  return (
-    <div className="login">
-      <form
-        className="card stack"
-        onSubmit={async (e) => {
-          e.preventDefault()
-          try {
-            await login(Object.fromEntries(new FormData(e.target)))
-          } catch (e) {
-            set(e.message)
-          }
-        }}
-      >
-        <img src="/brand.svg" width="44" />
-        <h1>Sign in to Flow</h1>
-        <label>
-          Employee login
-          <input name="login" defaultValue="manager" autoComplete="username" required />
-        </label>
-        <label>
-          Password
-          <input type="password" name="password" autoComplete="current-password" required />
-        </label>
-        {err && <p className="danger">{err}</p>}
-        <button className="btn primary">Sign in</button>
-        <p className="sub">Run npm run password in the project folder for your manager password.</p>
-      </form>
-    </div>
-  )
+import Portal, { Login } from './Portal'
+import Desk, { DeskStats } from './Desk'
+const current = () => location.hash.slice(1).split('/')[0]
+const route = () => (Object.hasOwn(pages, current()) ? current() : 'home')
+function Site() {
+  const [publicView, set] = useState(!location.hash || current() === 'welcome')
+  useEffect(() => {
+    const change = () => {
+      set(!location.hash || current() === 'welcome')
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', change)
+    return () => window.removeEventListener('hashchange', change)
+  }, [])
+  return publicView ? <Portal /> : <App />
 }
 function App() {
-  const [mode, setMode] = useState(localStorage.getItem('ff-mode') === 'live' ? 'live' : 'sample')
+  const [mode, setMode] = useState(localStorage.getItem('ff-mode') === 'sample' ? 'sample' : 'live')
   const [d, set] = useState(),
     [offline, setOffline] = useState(''),
     [busy, lock] = useState(false),
     [toast, notify] = useState()
-  const [page, select] = useState(pages[location.hash.slice(1)] ? location.hash.slice(1) : 'home')
+  const [page, select] = useState(route())
   const [filter, setFilter] = useState(''),
     [modal, open] = useState(null),
     [menu, toggle] = useState(false),
@@ -92,7 +76,7 @@ function App() {
     show(null)
     select(to)
     setFilter(f)
-    history.pushState({}, '', '#' + to)
+    history.pushState({}, '', '#' + to + (typeof f === 'number' && to === 'enquiries' ? '/' + f : ''))
     window.scrollTo(0, 0)
   }
   async function api(url, body) {
@@ -134,7 +118,7 @@ function App() {
       if (e.key === 'Escape' && !busy) show(null)
     }
     const back = () => {
-      select(pages[location.hash.slice(1)] ? location.hash.slice(1) : 'home')
+      select(route())
       setFilter('')
       show(null)
     }
@@ -274,6 +258,10 @@ function App() {
               MiLog
               <i className={'status-dot ' + (d.milog?.success ? 'on' : '')} />
             </button>
+            <a href="#welcome">
+              <ArrowUpRight />
+              Public website
+            </a>
             <a target="_blank" rel="noreferrer" href={workflow}>
               <Workflow />
               n8n workflow
@@ -415,7 +403,16 @@ function App() {
                 )}
               </div>
             </div>
-            {page === 'home' ? <Dashboard /> : <Pages key={page} />}
+            {page === 'home' ? (
+              <>
+                <DeskStats />
+                <Dashboard />
+              </>
+            ) : ['enquiries', 'quotes', 'customers', 'followup', 'exceptions'].includes(page) ? (
+              <Desk key={page} />
+            ) : (
+              <Pages key={page} />
+            )}
           </div>
         </main>
       </div>
@@ -431,4 +428,4 @@ function App() {
     </Ctx.Provider>
   )
 }
-createRoot(document.getElementById('root')).render(<App />)
+createRoot(document.getElementById('root')).render(<Site />)

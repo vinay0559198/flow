@@ -1,6 +1,6 @@
 {
   "id": "Flow26Ops",
-  "name": "Flow • Email, approvals & follow-ups",
+  "name": "Flow • Enquiries, quotes & shipment updates",
   "nodes": [
     {
       "name": "Guide 0",
@@ -12,7 +12,7 @@
         "height": 730,
         "color": 5
       },
-      "id": "b88fc977-e0a1-452b-9ff3-0da178595f34",
+      "id": "1c9648fd-f8df-4d75-87d2-703e41ad0b01",
       "position": [
         -80,
         -450
@@ -28,7 +28,7 @@
         "height": 610,
         "color": 4
       },
-      "id": "3eeefaba-e544-49a6-92e3-215fec26c170",
+      "id": "504d2ad2-11fe-434c-b5c4-4b33300c15d9",
       "position": [
         620,
         -450
@@ -44,7 +44,7 @@
         "height": 615,
         "color": 6
       },
-      "id": "ece66f0b-af3a-4c6b-b7f4-62acac5249f6",
+      "id": "f3818357-67d0-4060-8803-02a06ab0884e",
       "position": [
         620,
         205
@@ -60,7 +60,7 @@
         "height": 580,
         "color": 3
       },
-      "id": "aac90f86-b39a-4ed5-b712-4adfac3dab1c",
+      "id": "a5126941-ea67-41ac-b5e2-7a1424142f93",
       "position": [
         -80,
         865
@@ -77,12 +77,12 @@
         "responseMode": "lastNode",
         "options": {}
       },
-      "id": "6226e81a-06c3-4e83-81bf-45f57c5de1fa",
+      "id": "cc669efe-29e5-4b22-8eb3-dfbd01a68101",
       "position": [
         0,
         100
       ],
-      "webhookId": "b872e27a-294b-48c2-a2bc-370d9bf92e5e",
+      "webhookId": "9d82d61a-0483-4721-8c65-76767f21fd5d",
       "credentials": {
         "httpHeaderAuth": {
           "name": "Flow · Private API",
@@ -111,9 +111,9 @@
           "downloadAttachments": false
         }
       },
-      "id": "1e2d02b4-aa59-43a3-b57f-2d663565f33d",
+      "id": "03f39f12-9308-40e1-959f-a8c23e52bdcb",
       "position": [
-        0,
+        -475,
         -260
       ],
       "disabled": true
@@ -134,7 +134,7 @@
           "timeout": 125000
         }
       },
-      "id": "d407953b-ce91-4326-bd5b-a3808c0d5b7f",
+      "id": "35945e71-03a6-489a-8483-61a07541cf7f",
       "position": [
         415,
         -260
@@ -158,7 +158,7 @@
           "queryBatching": "independently"
         }
       },
-      "id": "fc1d6b13-72e7-4ebe-bdff-16edcabe3e0c",
+      "id": "5cbb7b41-3c7b-45fe-b972-6eadee78e2c5",
       "position": [
         410,
         100
@@ -184,7 +184,7 @@
           },
           "conditions": [
             {
-              "id": "b17a1911-fef6-4bf3-9f01-5e68c20fd192",
+              "id": "d8abc6c0-d389-492b-9309-73f6c0f54a64",
               "leftValue": "={{ $json.kind === 'intake' }}",
               "rightValue": "",
               "operator": {
@@ -198,7 +198,7 @@
         },
         "options": {}
       },
-      "id": "657bca41-131d-47a7-aaf3-8de7642e76c3",
+      "id": "8c04ba9e-8e18-468e-8a97-e1f8bba074b7",
       "position": [
         700,
         80
@@ -216,7 +216,7 @@
           "queryBatching": "independently"
         }
       },
-      "id": "7f35fd38-957e-420c-aa8e-0de8f1c440f0",
+      "id": "770f3431-b6a1-46d0-bdaf-ed4ab52275f3",
       "position": [
         930,
         -140
@@ -242,7 +242,7 @@
           },
           "conditions": [
             {
-              "id": "6defd681-43ef-457a-90a6-9f682ffcb680",
+              "id": "d7d3be9c-75e7-4b0b-9c02-73bc346aeb50",
               "leftValue": "={{ !!$json.existing }}",
               "rightValue": "",
               "operator": {
@@ -256,7 +256,7 @@
         },
         "options": {}
       },
-      "id": "eefdff14-fb84-4dad-a1ea-3dcaa25f7c2f",
+      "id": "7e2a5368-d2bd-4e01-a660-918eb15a1a85",
       "position": [
         1160,
         -140
@@ -278,7 +278,7 @@
           "timeout": 125000
         }
       },
-      "id": "7c8ffdbd-cb2b-42b0-a08d-84b7f9007a16",
+      "id": "66d999db-1ba3-4c8a-9fb8-225e857b16b1",
       "position": [
         1390,
         -315
@@ -306,7 +306,7 @@
           "timeout": 125000
         }
       },
-      "id": "2a369375-3f78-4278-a1fe-8969c687a760",
+      "id": "ff07c220-bbed-467d-a465-737f2b5c78ca",
       "position": [
         1390,
         -80
@@ -330,7 +330,7 @@
           "queryBatching": "independently"
         }
       },
-      "id": "c11e8663-7484-488b-b9c7-de5d708233e0",
+      "id": "6c8f7c0f-9dc4-4e0a-bf8f-b1f980f39fb8",
       "position": [
         1620,
         -80
@@ -356,7 +356,7 @@
           },
           "conditions": [
             {
-              "id": "e78a5b39-0ece-40dd-8ca5-8889998c991f",
+              "id": "da360369-085b-49e6-b261-e83372b316e3",
               "leftValue": "={{ !!$json.shipment_id }}",
               "rightValue": "",
               "operator": {
@@ -370,7 +370,7 @@
         },
         "options": {}
       },
-      "id": "8692e6e8-aadf-4a5c-9f7b-ac0543d2e515",
+      "id": "a2c76f41-4663-4f1c-be4f-54308ae5c242",
       "position": [
         1850,
         -80
@@ -392,7 +392,7 @@
           "timeout": 125000
         }
       },
-      "id": "d9fc6470-7670-4423-848e-75ebb9b79538",
+      "id": "ee055d03-5aa8-43be-9438-7e5263abe0d6",
       "position": [
         2070,
         -250
@@ -420,7 +420,7 @@
           "timeout": 125000
         }
       },
-      "id": "c6cab0d5-2e56-4ee2-91b4-3f024107cfdb",
+      "id": "eac99e41-9d71-4f09-8235-7671f10981b8",
       "position": [
         2070,
         0
@@ -446,7 +446,7 @@
           },
           "conditions": [
             {
-              "id": "7599acdd-5ca3-451a-a78e-839de3896d5c",
+              "id": "799af73d-1574-4c86-becb-4b9e93100024",
               "leftValue": "={{ $json.kind.startsWith('task') }}",
               "rightValue": "",
               "operator": {
@@ -460,7 +460,7 @@
         },
         "options": {}
       },
-      "id": "272b75d8-9025-405a-a46e-be33e40eac1f",
+      "id": "a99606c9-9e1e-4ac3-83a5-2506520430bc",
       "position": [
         950,
         380
@@ -482,7 +482,7 @@
           "timeout": 125000
         }
       },
-      "id": "85033a04-1c71-4bfd-abd7-9ba7c8ff5f73",
+      "id": "f4a6b1b5-21cb-4088-b9c4-1a505db03cb2",
       "position": [
         1210,
         310
@@ -508,7 +508,7 @@
           },
           "conditions": [
             {
-              "id": "20896ec4-59f6-41d6-8edf-92e80ae95b6f",
+              "id": "555c3719-5a53-4e28-adf5-b8e66ddd5e65",
               "leftValue": "={{ $json.kind === 'send' }}",
               "rightValue": "",
               "operator": {
@@ -522,7 +522,7 @@
         },
         "options": {}
       },
-      "id": "dcd23c89-1e00-4051-b04e-a30922de80cf",
+      "id": "6ffdbcf4-5ac2-4cbd-b0dd-138e833c57fb",
       "position": [
         1210,
         600
@@ -544,7 +544,7 @@
           "timeout": 125000
         }
       },
-      "id": "2733d59e-7b23-435a-b381-cb9f834bb842",
+      "id": "b8d6577b-723f-41a9-95c1-bd3f320ebfb4",
       "position": [
         1510,
         430
@@ -572,7 +572,7 @@
           "timeout": 125000
         }
       },
-      "id": "a7acceef-840b-4d49-9b9e-413ad9609753",
+      "id": "af31d6e2-cd4c-4558-8895-5759176593cb",
       "position": [
         1510,
         655
@@ -598,7 +598,7 @@
           ]
         }
       },
-      "id": "c81ffdc7-8a6c-4919-be52-a2ec91f07857",
+      "id": "bfa8fe5b-cc2f-458e-84e2-3aa122a1e841",
       "position": [
         0,
         1030
@@ -620,7 +620,7 @@
           "timeout": 125000
         }
       },
-      "id": "f5d7cbd4-5290-4b40-aa88-5083ea2403df",
+      "id": "2b59c7b8-1ad1-4a92-9f2f-929336e8a6fe",
       "position": [
         250,
         1250
@@ -641,7 +641,7 @@
         "query": "SELECT COALESCE(json_agg(json_build_object('id',id,'demo',demo)),'[]'::json) AS tasks FROM flow_due",
         "options": {}
       },
-      "id": "96886f46-38d6-49ab-bc87-d93cec7a166c",
+      "id": "5ca3938d-6fd9-484c-8369-9c0d1875f39a",
       "position": [
         250,
         1030
@@ -667,7 +667,7 @@
           },
           "conditions": [
             {
-              "id": "caa43c4b-86fe-4a32-852f-856c1ae3dc6c",
+              "id": "cc375498-503e-4986-ae59-7ebd47b05f16",
               "leftValue": "={{ $json.tasks.length > 0 }}",
               "rightValue": "",
               "operator": {
@@ -681,7 +681,7 @@
         },
         "options": {}
       },
-      "id": "6acdd3aa-6082-4251-9aef-36f1c686638b",
+      "id": "3216ada5-0f49-4ad1-aee8-d0a6d96f9790",
       "position": [
         530,
         1030
@@ -703,7 +703,7 @@
           "timeout": 125000
         }
       },
-      "id": "90ad72b3-ed38-47d1-95ea-d44d9ed2a907",
+      "id": "58583417-0b58-4852-8019-4fcc1717ec83",
       "position": [
         820,
         1005
@@ -725,7 +725,7 @@
         "height": 740,
         "color": 5
       },
-      "id": "1d48cbbf-070d-45d2-8b0c-d5a6bb0204ff",
+      "id": "6085ee16-e081-449c-a496-aca077c41780",
       "position": [
         2360,
         -450
@@ -745,7 +745,7 @@
           },
           "conditions": [
             {
-              "id": "d4c358be-9769-4afd-a16d-e406cae9604d",
+              "id": "42d7b26b-c251-4be8-8330-cb8fcbff1896",
               "leftValue": "={{ !!$json.milog_job }}",
               "rightValue": "",
               "operator": {
@@ -759,7 +759,7 @@
         },
         "options": {}
       },
-      "id": "6c51c5df-6012-4f13-94f0-c72e1a2c2cbe",
+      "id": "749e275d-5299-42e5-84da-881ff7b946bd",
       "position": [
         2440,
         -200
@@ -776,12 +776,12 @@
         "responseMode": "lastNode",
         "options": {}
       },
-      "id": "5f6ac14a-a7bd-40fe-9a13-85427f6ec39b",
+      "id": "c9cad241-0c4d-4d6d-a22f-e4d71e8f7590",
       "position": [
         2440,
         60
       ],
-      "webhookId": "39614aed-871a-4918-bee4-89cdc872e848",
+      "webhookId": "982c1eae-8fda-4d44-9717-97685a770ba0",
       "credentials": {
         "httpHeaderAuth": {
           "name": "Flow · Private API",
@@ -805,7 +805,7 @@
           "timeout": 125000
         }
       },
-      "id": "69fa971a-359d-46dd-bea3-e7aff4d0725e",
+      "id": "f692eda3-8ec6-4880-8ed7-7b6c3002558d",
       "position": [
         2860,
         -90
@@ -831,7 +831,7 @@
           },
           "conditions": [
             {
-              "id": "e3e9d0a6-0cc7-4db4-b6ee-359cc71ec3bb",
+              "id": "3de1fc02-eb39-4753-b12d-852f6b72fa63",
               "leftValue": "={{ ($json.subject || $json.Subject || \"\").toUpperCase().includes(\"ML-10001\") }}",
               "rightValue": "",
               "operator": {
@@ -845,7 +845,7 @@
         },
         "options": {}
       },
-      "id": "feec5879-b656-4503-b039-ac3f05b8f6f1",
+      "id": "19069643-0382-436b-9310-3fda793230ca",
       "position": [
         200,
         -260
@@ -861,7 +861,7 @@
         "height": 740,
         "color": 2
       },
-      "id": "464ab88b-3637-41f4-86a8-d5b66d010893",
+      "id": "20515545-66fd-4a6a-8959-381b2d91f3a9",
       "position": [
         1820,
         335
@@ -878,12 +878,12 @@
         "responseMode": "lastNode",
         "options": {}
       },
-      "id": "507acfd3-4ca8-4576-af0d-a2e75efd408f",
+      "id": "dcc8b9cd-e00a-479a-a97f-9857a3205ff9",
       "position": [
         1880,
         835
       ],
-      "webhookId": "09e2964f-5a7c-4413-ad3c-b1ec7d8ea4f8",
+      "webhookId": "6393cfee-cc92-4a54-af4b-93eaa7a3725a",
       "credentials": {
         "httpHeaderAuth": {
           "name": "Flow · Private API",
@@ -905,7 +905,7 @@
           },
           "conditions": [
             {
-              "id": "c5a2bd2e-434b-4eda-adfb-18f2b6c9ed89",
+              "id": "a0d2d86d-0505-429e-9947-fad2bafa3e1c",
               "leftValue": "={{ !!$json.gmail_job }}",
               "rightValue": "",
               "operator": {
@@ -919,7 +919,7 @@
         },
         "options": {}
       },
-      "id": "61ba6dbc-2277-4bd2-ae3c-88519cfd14e0",
+      "id": "043e477a-94a1-43b6-83f2-9b09e9e3e398",
       "position": [
         1880,
         540
@@ -941,7 +941,7 @@
           "timeout": 125000
         }
       },
-      "id": "bf5ec185-6b1b-4d44-a455-dcaaeaab41cb",
+      "id": "56f78342-8ca7-4ab3-86c4-0b14f8a24e91",
       "position": [
         2130,
         675
@@ -967,7 +967,7 @@
           },
           "conditions": [
             {
-              "id": "00835680-6e21-483d-b204-f7d590668b84",
+              "id": "057b27a2-7271-4382-b2bc-fc677b96bd9f",
               "leftValue": "={{ !!$json.originalId }}",
               "rightValue": "",
               "operator": {
@@ -981,7 +981,7 @@
         },
         "options": {}
       },
-      "id": "b7fd4e4c-e5cf-42f9-8e25-9e9edecc04be",
+      "id": "def0e162-fd78-4cff-b373-3604f5d8c845",
       "position": [
         2360,
         675
@@ -1001,7 +1001,7 @@
           "downloadAttachments": false
         }
       },
-      "id": "11bdeb03-7bb9-42b6-aaba-809b7f886abd",
+      "id": "9af113fe-a029-42ab-bc42-e887ba41cda5",
       "position": [
         2680,
         565
@@ -1025,7 +1025,7 @@
           "timeout": 125000
         }
       },
-      "id": "62f895b2-09e9-40ac-ba0b-ed98c154445d",
+      "id": "9e6cd844-33fe-45bc-95c9-10170f77f898",
       "position": [
         3030,
         565
@@ -1051,7 +1051,7 @@
           },
           "conditions": [
             {
-              "id": "be8682cc-9c2e-40cf-a30c-01df1fd8a404",
+              "id": "1841d475-b172-494a-8575-152e90ef2127",
               "leftValue": "={{ !!$json.text && !!$json.originalId && !!$json.threadId }}",
               "rightValue": "",
               "operator": {
@@ -1065,7 +1065,7 @@
         },
         "options": {}
       },
-      "id": "ebd232ec-bdef-49bb-bc94-704c1a1175cb",
+      "id": "c3095632-e6dd-4803-bede-97c8edab41fd",
       "position": [
         3260,
         565
@@ -1086,7 +1086,7 @@
           "replyToSenderOnly": true
         }
       },
-      "id": "f33d1376-e8f9-4273-bdd8-20bb0b6f46ef",
+      "id": "5f9e331b-8788-4058-b43c-0e80a238ef78",
       "position": [
         3500,
         505
@@ -1110,7 +1110,7 @@
           "timeout": 125000
         }
       },
-      "id": "44fb7bc9-974d-4818-b85a-9b15819081a5",
+      "id": "4ea4f0b8-b8df-439a-9c43-e01b0cd7e7b7",
       "position": [
         3740,
         505
@@ -1127,11 +1127,214 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "parameters": {},
-      "id": "09f2cb7f-8ac5-4e58-be04-b9f913c60096",
+      "id": "331159c9-22b1-40e4-8b77-a3bf6e29dc29",
       "position": [
         3500,
         860
       ]
+    },
+    {
+      "name": "Guide 43",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 07  ·  Enquiries and quotations\nOne acknowledgement per new Gmail thread. Enquiries, employee rates, versioned approvals and reminders live in PostgreSQL. Only approved quotes can reach the sender-only delivery branch.",
+        "width": 1950,
+        "height": 515,
+        "color": 6
+      },
+      "id": "4625564d-a231-4d2a-b8bb-bd3287caa14c",
+      "position": [
+        -82,
+        -1010
+      ]
+    },
+    {
+      "name": "FLOW-QUOTE subject?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9b50b3b6-0773-420f-8fff-7c8344f31513",
+              "leftValue": "={{ /(?:^|[^A-Z0-9_-])FLOW-QUOTE(?:$|[^A-Z0-9_-])/i.test($json.subject || $json.Subject || \"\") }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "29e4e2e8-bb66-4821-bc07-4f50c50a676d",
+      "position": [
+        -230,
+        -285
+      ]
+    },
+    {
+      "name": "Save enquiry or thread reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/desk-mail",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { message:$json } }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "c721b3a8-b944-4591-b938-bb502001fcef",
+      "position": [
+        100,
+        -750
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Website or quotation event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "flow-v1-desk",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "8568738c-175f-4e42-a250-197506931f73",
+      "position": [
+        480,
+        -750
+      ],
+      "webhookId": "a29801e0-9d0f-4fd1-a203-4ac217e3cc0e",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Validate event and quote version",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/desk",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { id:$json.body.id } }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "10f45ce2-dea8-4664-8c1e-dea4cdb1decc",
+      "position": [
+        790,
+        -750
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
+    },
+    {
+      "name": "Acknowledgement or confirmed quote?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "944178c9-c1c1-4ed4-87ca-c2537786dc3e",
+              "leftValue": "={{ !!$json.gmail_job }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1c248248-b39c-4b7b-bfbc-c8033e35a883",
+      "position": [
+        1270,
+        -750
+      ]
+    },
+    {
+      "name": "Saved in Flow",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "ad4c0a93-694c-4259-9a66-f4138b200466",
+      "position": [
+        1580,
+        -620
+      ]
+    },
+    {
+      "name": "Check replies and quote expiry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://flow-app:4338/desk-due",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {} }}",
+        "options": {
+          "timeout": 125000
+        }
+      },
+      "id": "1a65ed01-2840-41c1-89df-303570ac648f",
+      "position": [
+        600,
+        1250
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Flow · Private API",
+          "id": "FFlowHeader2026A"
+        }
+      }
     }
   ],
   "connections": {
@@ -1145,6 +1348,11 @@
           },
           {
             "node": "Find overdue tasks",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check replies and quote expiry",
             "type": "main",
             "index": 0
           }
@@ -1194,17 +1402,6 @@
         [
           {
             "node": "Load authorized job",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Gmail · connect OAuth": {
-      "main": [
-        [
-          {
-            "node": "Test subject only?",
             "type": "main",
             "index": 0
           }
@@ -1485,6 +1682,86 @@
         [
           {
             "node": "Record Gmail receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail · connect OAuth": {
+      "main": [
+        [
+          {
+            "node": "FLOW-QUOTE subject?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FLOW-QUOTE subject?": {
+      "main": [
+        [
+          {
+            "node": "Save enquiry or thread reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Test subject only?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website or quotation event": {
+      "main": [
+        [
+          {
+            "node": "Validate event and quote version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate event and quote version": {
+      "main": [
+        [
+          {
+            "node": "Acknowledgement or confirmed quote?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save enquiry or thread reply": {
+      "main": [
+        [
+          {
+            "node": "Acknowledgement or confirmed quote?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledgement or confirmed quote?": {
+      "main": [
+        [
+          {
+            "node": "Validate Gmail job",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Saved in Flow",
             "type": "main",
             "index": 0
           }

@@ -86,4 +86,3 @@ assert(stale.error && !stale.originalId)
 console.log(
   'PASS · Gmail intake, shipment lookup, status reply, simulated receipt, duplicate collision and changed shipment. No external messages.',
 )
-process.exit(0)

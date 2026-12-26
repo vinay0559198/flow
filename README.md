@@ -1,6 +1,6 @@
 # Flow
 
-Flow helps freight teams answer shipment questions and follow up on customer email. It runs locally using React, JavaScript, Node.js, PostgreSQL and a single n8n workflow. Ollama provides optional local classification and draft writing.
+Flow lets customers request freight quotes and track shipments. The employee workspace handles inbound enquiries, quotations, approvals, shipment questions and follow-ups. It runs locally using React, JavaScript, Node.js, PostgreSQL and a single n8n workflow. Ollama provides optional local classification and draft writing.
 
 A customer can ask “Where is my shipment?” and include the shipment reference in the subject. Flow checks the sender against the stored customer, looks up the shipment and prepares a reply. You can enable automatic replies for a specific customer and reference. Unmatched messages create a task for the team.
 
@@ -9,7 +9,14 @@ A customer can ask “Where is my shipment?” and include the shipment referenc
 ```mermaid
 flowchart LR
   A[Gmail or web inbox] --> B[One n8n workflow]
-  B --> C{Customer and shipment match?}
+  B --> K{Enquiry or tracking?}
+  K -->|Website or FLOW-QUOTE| L[Deduplicate, assign and check for missing details]
+  L --> M[Website receipt or verified Gmail acknowledgement]
+  M --> N[Employee rates and versioned quotation]
+  N --> O{Approved and confirmed by employee?}
+  O -->|Yes, original Gmail thread| H
+  O -->|Website| P[Private quote preview and print]
+  K -->|Tracking| C{Customer and shipment match?}
   C -->|No| D[Review task]
   C -->|Yes| E{Eligible status question?}
   E -->|Auto-reply enabled| F[Verified shipment template]
@@ -33,20 +40,29 @@ npm run up
 npm run connect
 ```
 
-1. Open [Flow](http://127.0.0.1:4337/) and sign in as **manager**. Run `npm run password` in a private terminal for the generated password. For the **operator** account, use `npm run password -- --operator`.
-2. Start in **Sample workspace**. Select **Process email → Use a sample email → Process email**. Sample and live records are stored in separate database schemas. The sample outbox always stays local.
+1. Open [Flow](http://localhost:4340/). The home page is available without signing in. Use **Sign in** for the private workspace. Run `npm run password -- --operator` in a private terminal for the operator login. Administrative credentials are available locally with `npm run password`. The sign-in form starts blank.
+2. For the sample below, switch from **Live workspace** to **Sample workspace**. Select **Process email → Use a sample email → Process email**. Sample and live records are stored in separate database schemas. The sample outbox always stays local.
 3. Open **Review draft**. Editing a reply requires fresh approval. Select **Approve reply**, then **Save locally → Save to local outbox**. Try an unknown sender to see the review task.
 4. Open **n8n workflow** in the sidebar to inspect the connected workflow. The [portable workflow](automation/flow.json) contains credential references. The installer sets up the private API and database credentials. Gmail and MiLog are optional.
 
-The dashboard runs on loopback port 4337. Keep the database and internal API private. The setup command creates private settings in `.local/` unless an ignored `.private-path` points to another configuration directory. Store credentials and private keys outside version control. Keep the private settings and Docker volume together when migrating.
+The site listens on loopback ports 4340 and 4337. Other computers cannot reach these links. Keep the database and internal API private. The setup command creates private settings in `.local/` unless an ignored `.private-path` points to another configuration directory. Store credentials and private keys outside version control. Keep the private settings and Docker volume together when migrating.
+
+### Enquiries and quotations
+
+- **Website** · Select **Get a quote** and enter the shipment details. The page returns an enquiry number. Website submissions are unverified. Their acknowledgement stays in the local outbox. The separate tracker uses the booking reference and matching customer email and shows the last recorded status.
+- **Team** · Open [Enquiries](http://localhost:4340/#enquiries) in the live workspace. Open a case, review extracted fields and missing documents, assign an owner and copy the suggested request for missing details. Inbox messages link back to their enquiry. New cases are assigned to the operator by default.
+- **Quotation builder** · Complete all eight shipment fields. Use **Build quotation** to enter carrier, service, charges, currency, markup, terms and validity. Flow calculates the selling price from total cost plus markup. Gross margin is profit divided by selling price. The printable quote excludes internal costs. **Team link** opens that version for a signed-in employee in the same workspace.
+- **Approval** · Verify the preview, then approve the version. A new version, an updated enquiry or a customer reply invalidates an unsent approval. For verified Gmail enquiries, the approving employee can choose **Send quotation** and then **Confirm Gmail send**. Flow checks the version, expiry, employee, recipient, thread and original sender again before delivery.
+- **Follow-ups** · The workflow checks every 30 minutes for unanswered requests after 24 hours, sent quotes without a reply after 48 hours and quotes within two days of expiry. Reminders and suggested follow-ups stay in Flow. Review **Exceptions** and Gmail Sent when a receipt is missing. An uncertain delivery blocks repeat sends.
+- **Individual accounts** · To provision a named employee on this Mac, run `npm run add-user -- alex "Alex Lee"` with the app running. Substitute the chosen username and name. Save the generated password privately when it appears. Each staff account can see the team inbox and approve quotations. Never share these credentials with customers.
 
 ### Local AI
 
-Install Ollama on the Docker host and run `ollama pull qwen3.5:4b`, or choose an installed model supporting JSON schema output in `OLLAMA_MODEL`. If Ollama is unavailable, Flow uses labeled rules and templates. Automatic tracking replies use saved shipment facts.
+Install Ollama on the Docker host and run `ollama pull qwen3.5:4b`, or choose an installed model supporting JSON schema output in `OLLAMA_MODEL`. If Ollama is unavailable, Flow uses labeled rules and templates. Automatic tracking replies use saved shipment facts. For enquiries, local analysis summarizes up to five inbound messages and suggests fields and next actions. The model selects approved opening and closing text for quotations. Server code supplies the recipient, prices, service, validity and terms.
 
 ## Gmail
 
-Gmail intake and outbound delivery are disabled in a fresh installation. In the n8n editor, choose the same Gmail OAuth connection on the trigger, **Read original headers** and **Gmail · Send in thread**. Keep Simplify off on the trigger. Review the Gmail search and **Test subject only?** filters before enabling the trigger and publishing. Both filters default to `ML-10001`.
+Gmail intake and outbound delivery are disabled in a fresh installation. In the n8n editor, choose the same Gmail OAuth connection on the trigger, **Read original headers** and **Gmail · Send in thread**. Keep Simplify off on the trigger. Review the Gmail search and **Test subject only?** filters before enabling the trigger and publishing. The portable Gmail filter defaults to `ML-10001`. The separate **FLOW-QUOTE subject?** branch runs first when enabled.
 
 The trigger polls once per minute. It reads the plain text and attachment names for matching inbound messages. Duplicate message IDs are skipped. Keep the host and Docker services running while waiting for email.
 
@@ -60,13 +76,17 @@ For sender-only replies, set these fields in the private `.env` and run `npm run
 | `GMAIL_TEST_REFERENCE` | Reference matching both n8n filters |
 | `GMAIL_AUTO_STATUS_AFTER` | Leave blank for manual approval, or use the activation time in UTC ISO format to enable automatic replies for newer mail |
 
+**Email enquiries** · To opt into automatic acknowledgement of new FLOW-QUOTE threads from any sender on a fresh install, set `FLOW_QUOTE_SCOPE=any` and `FLOW_QUOTE_AFTER` to the activation time in UTC ISO format in the private settings. Enable Gmail delivery and configure the connected mailbox above. Set the Gmail trigger search to `in:inbox -from:me {subject:"ML-10001" subject:"FLOW-QUOTE"}` and publish. A new subject such as `FLOW-QUOTE | Chennai to Dubai` starts an enquiry. Keep the tag when replying. New incoming messages on the same sender and thread update the case without another acknowledgement. Delivery uses the original From address only. Automated messages and uncertain deliveries are held. A website request cannot be released through this email route.
+
 **Automatic updates.** Use **Inbox → Update shipment** to record the route, status, last reported location and ETA. Flow answers qualifying English tracking questions with a fixed template. It omits expired estimates and states when the location is unavailable. The map illustrates routes. Flow has no live GPS feed. After Gmail confirms delivery, the question appears under **Auto-replied**.
 
-**Manual replies.** An operator can edit drafts and manage tasks. A manager can approve a specific version and then select **Send via Gmail → Confirm Gmail send**. A local preview requires explicit confirmation to release. If a delivery result is uncertain, check Gmail Sent and the activity log before taking further action.
+**Manual shipment replies.** An operator can edit drafts and manage tasks. A manager can approve a specific version and then select **Send via Gmail → Confirm Gmail send**. A local preview requires explicit confirmation to release. If a delivery result is uncertain, check Gmail Sent and the activity log before taking further action.
 
 **SMTP.** An optional SMTP configuration uses `ENABLE_DELIVERY=true`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM`. Use only one delivery method at a time.
 
 ## MiLog
+
+Flow reads the connected request register through `GET /api/quotes`. Customer history can show registered requests matched by email. The separate, route-limited `POST /api/quotes` integration below is for authorized shipment requests. Website and FLOW-QUOTE enquiries, approvals, follow-ups and customer price offers stay in PostgreSQL. There is no general two-way CRM or live location feed.
 
 - **Read requests.** Run `npm run pair` while the web service is stopped. Open [the pairing form](http://127.0.0.1:4337/) and enter a key scoped to **Requests & shipments — read** from [MiLog integrations](https://portal.milog.org/integration). Restart Flow. It checks the register on startup, when you select **Sync now**, and every 30 minutes.
 - **Create requests.** After pairing for reads, run `npm run pair-writer` and use the [temporary form](http://127.0.0.1:4339/) to store a separate **Requests & shipments — write** key. Add allowed routes to `MILOG_ROUTES` in private settings and run `npm run up`. An empty mapping disables creation.
@@ -88,7 +108,7 @@ The test flag labels a submission in the connected MiLog account. It can create 
 | `npm run dev` | Run Vite at [localhost:5173](http://127.0.0.1:5173/) with API proxying |
 | `npm run build` | Build the React frontend |
 | `npm test` | Run unit tests |
-| `npm run test:status` | Test automatic replies and duplicate prevention in disposable offline containers after building the Docker images |
+| `npm run test:status` | Test Gmail replies, enquiry deduplication, approvals, receipt handling and reminders in disposable offline containers after building the Docker images |
 | `npm run test:integration` | Add synthetic emails and tasks to a running sample workspace with the default seed records |
 | `npm run workflow` | Regenerate [automation/flow.json](automation/flow.json) from [automation/build.js](automation/build.js) |
 | `npm run status` | Check local containers |
@@ -100,10 +120,12 @@ The normal connect command preserves an installed workflow. Back up changes befo
 
 | Directory | Contents |
 | --- | --- |
-| [src](src) | React dashboard, inbox, shipment forms, drafts and tasks |
+| [src](src) | React public website, dashboard, quote builder, inbox and tasks |
 | [server](server) | Express routes, PostgreSQL schema, AI, status rules, Gmail validation and MiLog integration |
 | [automation](automation) | Single n8n workflow and generator |
 | [scripts](scripts) | Local setup, Compose wrapper, credential pairing and workflow installation |
 | [tests](tests) | Unit tests, offline delivery checks and integration tests |
 
 Map geometry comes from Natural Earth via world-atlas. The interface uses Inter and Lucide.
+
+The homepage photograph was generated with the built-in image generation tool. See the [image prompt](docs/hero-prompt.md).

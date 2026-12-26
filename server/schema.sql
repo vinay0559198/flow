@@ -89,3 +89,34 @@ ALTER TABLE emails ADD COLUMN IF NOT EXISTS gmail_id text;
 CREATE UNIQUE INDEX IF NOT EXISTS unique_sent_gmail ON emails(gmail_id) WHERE gmail_id IS NOT NULL;
 ALTER TABLE shipments ADD COLUMN IF NOT EXISTS last_location text;
 ALTER TABLE shipments ADD COLUMN IF NOT EXISTS location_at timestamptz;
+
+-- Enquiries share the existing inbox and employee task list.
+CREATE TABLE IF NOT EXISTS enquiries (
+  id serial PRIMARY KEY, reference text UNIQUE NOT NULL, customer_id int NOT NULL REFERENCES customers,
+  contact text NOT NULL, company text, phone text, source text NOT NULL, thread_id text NOT NULL,
+  owner_id int NOT NULL REFERENCES users, details jsonb NOT NULL, summary text, missing jsonb NOT NULL,
+  priority text NOT NULL, state text NOT NULL DEFAULT 'OPEN', created_at timestamptz DEFAULT now(),
+  updated_at timestamptz DEFAULT now(), revision int NOT NULL DEFAULT 1,
+  UNIQUE (source,thread_id,customer_id)
+);
+ALTER TABLE emails ADD COLUMN IF NOT EXISTS enquiry_id int REFERENCES enquiries;
+ALTER TABLE emails ADD COLUMN IF NOT EXISTS thread_id text;
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS enquiry_id int REFERENCES enquiries;
+CREATE INDEX IF NOT EXISTS thread_mail ON emails(enquiry_id,id);
+CREATE TABLE IF NOT EXISTS quotations (
+  id serial PRIMARY KEY, enquiry_id int REFERENCES enquiries NOT NULL, revision int NOT NULL,
+  version int NOT NULL, author int NOT NULL REFERENCES users, recipient text NOT NULL,
+  rates jsonb NOT NULL, cost numeric(16,2) NOT NULL, selling numeric(16,2) NOT NULL,
+  currency text NOT NULL, valid_until date NOT NULL, body text NOT NULL, engine text NOT NULL,
+  status text NOT NULL DEFAULT 'PENDING', created_at timestamptz DEFAULT now(), sent_at timestamptz,
+  outgoing_id int UNIQUE REFERENCES emails, UNIQUE(enquiry_id,version)
+);
+CREATE TABLE IF NOT EXISTS quote_approvals (
+  quote_id int PRIMARY KEY REFERENCES quotations, employee int NOT NULL REFERENCES users,
+  version int NOT NULL, recipient text NOT NULL, approved_body text NOT NULL, approved_at timestamptz DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS desk_errors (
+  id serial PRIMARY KEY, enquiry_id int REFERENCES enquiries, reason text NOT NULL,
+  created_at timestamptz DEFAULT now(), resolved_at timestamptz, resolved_by int REFERENCES users
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_case_reminder ON tasks(enquiry_id,kind) WHERE enquiry_id IS NOT NULL;

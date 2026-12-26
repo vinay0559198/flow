@@ -130,7 +130,7 @@ const gmail = add(
   'Gmail · connect OAuth',
   'gmailTrigger',
   1.3,
-  0,
+  -475,
   -260,
   {
     pollTimes: { item: [{ mode: 'everyMinute' }] },
@@ -239,7 +239,7 @@ const checkSubject = branch(
   -260,
   '($json.subject || $json.Subject || "").toUpperCase().includes("ML-10001")',
 )
-connect(gmail, checkSubject)
+
 connect(checkSubject, normalize)
 connect(normalize, load)
 connect(load, inbox)
@@ -360,9 +360,53 @@ connect(reserve, approved)
 connect(approved, sendOnce)
 connect(sendOnce, receipt)
 
+// The quote branch handles its own timestamp and sender checks and never enters shipment automation.
+note(
+  -82,
+  -1010,
+  1950,
+  515,
+  6,
+  '## 07  ·  Enquiries and quotations\nOne acknowledgement per new Gmail thread. Enquiries, employee rates, versioned approvals and reminders live in PostgreSQL. Only approved quotes can reach the sender-only delivery branch.',
+)
+const quoteSubject = branch(
+  'FLOW-QUOTE subject?',
+  -230,
+  -285,
+  '/(?:^|[^A-Z0-9_-])FLOW-QUOTE(?:$|[^A-Z0-9_-])/i.test($json.subject || $json.Subject || "")',
+)
+const enquiryMail = api('Save enquiry or thread reply', 100, -750, 'desk-mail', '{ message:$json }')
+const desk = add(
+  'Website or quotation event',
+  'webhook',
+  2.1,
+  480,
+  -750,
+  {
+    httpMethod: 'POST',
+    path: 'flow-v1-desk',
+    authentication: 'headerAuth',
+    responseMode: 'lastNode',
+    options: {},
+  },
+  { webhookId: randomUUID(), credentials: http },
+)
+const deskProcess = api('Validate event and quote version', 790, -750, 'desk', '{ id:$json.body.id }')
+const hasMail = branch('Acknowledgement or confirmed quote?', 1270, -750, '!!$json.gmail_job')
+const done = add('Saved in Flow', 'noOp', 1, 1580, -620, {})
+const monitor = api('Check replies and quote expiry', 600, 1250, 'desk-due', '{}')
+connect(gmail, quoteSubject)
+connect(quoteSubject, enquiryMail)
+connect(quoteSubject, checkSubject, 1)
+connect(desk, deskProcess)
+connect(deskProcess, hasMail)
+connect(enquiryMail, hasMail)
+connect(hasMail, startSend)
+connect(hasMail, done, 1)
+connect(every, monitor)
 const workflow = {
   id: 'Flow26Ops',
-  name: 'Flow • Email, approvals & follow-ups',
+  name: 'Flow • Enquiries, quotes & shipment updates',
   nodes,
   connections,
   active: false,

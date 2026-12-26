@@ -17,6 +17,7 @@
     "pair": "node scripts/pair.js",
     "connect": "node scripts/connect.js",
     "password": "node scripts/password.js",
+    "add-user": "node scripts/add-user.js",
     "pair-writer": "node scripts/pair-writer.js",
     "test:status": "node tests/auto-status.js"
   },

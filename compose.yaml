@@ -30,6 +30,7 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}
       N8N_URL: http://n8n-local:5678
     ports:
+      - "127.0.0.1:4340:4337"
       - "127.0.0.1:4337:4337"
     depends_on:
       database:

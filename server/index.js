@@ -10,13 +10,21 @@ import { secret, sync } from './milog.js'
 import { writeConfig } from './milog-write.js'
 import { gmailConfig, eligibleGmail } from './gmail.js'
 
+import { publicRoutes, employeeRoutes, mailbox, deskCallback, deskQueries, deskMail } from './desk.js'
 await init()
 const app = express(),
   internal = express(),
   env = process.env
 const digest = (value) => createHash('sha256').update(value).digest('hex')
 const options = { httpOnly: true, sameSite: 'strict', path: '/' }
-const hosts = ['127.0.0.1:4337', 'localhost:4337', '127.0.0.1:5173', 'localhost:5173']
+const hosts = [
+  'localhost:4340',
+  '127.0.0.1:4340',
+  '127.0.0.1:4337',
+  'localhost:4337',
+  '127.0.0.1:5173',
+  'localhost:5173',
+]
 app.use(
   helmet({
     contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
@@ -42,6 +50,7 @@ app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store')
   next()
 })
+publicRoutes(app)
 const failures = new Map()
 async function signIn(user, res) {
   const sid = randomBytes(32).toString('hex')
@@ -93,7 +102,9 @@ app.post('/api/logout', async (req, res) => {
   res.clearCookie('ff_session', options)
   res.json({ ok: true })
 })
+employeeRoutes(app)
 const queries = {
+  ...deskQueries,
   users: 'SELECT id,name,role FROM users ORDER BY id',
   shipments:
     'SELECT s.*,c.name AS customer,c.email FROM shipments s JOIN customers c ON c.id=s.customer_id ORDER BY updated_at DESC,s.id DESC',
@@ -153,6 +164,7 @@ app.get('/api/dashboard', async (req, res) => {
     workflowId: env.FLOW_WORKFLOW_ID || 'Flow26Ops',
     delivery: delivery(),
     gmail,
+    quoteMailbox: mailbox(),
     milog: info,
     milogWrites: writeConfig(),
     n8n,
@@ -274,7 +286,21 @@ app.use(express.static('dist'))
 internal.use(express.json({ limit: '6mb' }))
 internal.post('/:path', async (req, res) => {
   ensure(req.get('X-Freight-Key') === env.FLOW_KEY, 'Unauthorized', 401)
-  res.json(await callback(req.params.path, req.body))
+  const path = req.params.path
+  if (['desk', 'desk-due', 'desk-mail'].includes(path))
+    return res.json(await deskCallback(path, req.body))
+  if (['gmail-start', 'gmail-prepare', 'gmail-receipt'].includes(path)) {
+    const result = await transaction(async (c) => {
+      const job = await one(
+        c,
+        "SELECT * FROM jobs WHERE id=$1 AND kind='caseMail' AND created_at>now()-interval '10 minutes' FOR UPDATE",
+        [z.uuid().parse(req.body.id)],
+      )
+      if (job) return deskMail(c, path, req.body, job)
+    })
+    if (result) return res.json(result)
+  }
+  res.json(await callback(path, req.body))
 })
 function errors(e, req, res, next) {
   if (e instanceof z.ZodError) {

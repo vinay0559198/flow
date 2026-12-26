@@ -221,6 +221,12 @@ export default function Pages() {
   )
   return (
     <div className="stack">
+      {d.quoteMailbox && page === 'inbox' && (
+        <section className="notice">
+          <strong>Gmail enquiries · {d.quoteMailbox}</strong>New threads with FLOW-QUOTE in their subject
+          receive an acknowledgement. Review prices and approve a version in Quotations.
+        </section>
+      )}
       {d.gmail?.after && ['drafts', 'inbox'].includes(page) && (
         <section className="notice">
           <strong>

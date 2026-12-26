@@ -148,7 +148,7 @@ function Intake() {
   )
 }
 function Message({ id }) {
-  const { d, manager, show, act } = useApp()
+  const { d, manager, show, act, go } = useApp()
   const [confirmMi, setConfirmMi] = useState(false)
   const m = lookup(d.emails, id),
     valid = d.shipments.filter((s) => s.email === m.sender)
@@ -168,6 +168,11 @@ function Message({ id }) {
         </time>
       </div>
       <h2>{m.subject}</h2>
+      {m.enquiry_id && (
+        <button className="link" onClick={() => go('enquiries', m.enquiry_id)}>
+          Open enquiry and quotation <ArrowRight />
+        </button>
+      )}
       <div className="flex flex-wrap gap-2">
         <Badge value={m.category || m.status} />
         {m.urgency && <Badge value={m.urgency} />}{' '}
@@ -888,6 +893,12 @@ function Settings() {
         Delivery ·{' '}
         {d.gmail ? 'Gmail for ' + d.gmail.reference : d.delivery ? 'SMTP enabled' : 'Local outbox only'}
       </p>
+      {d.quoteMailbox && (
+        <p className="notice">
+          FLOW-QUOTE · {d.quoteMailbox} acknowledges new enquiries. A quotation requires approval and a
+          separate confirmation.
+        </p>
+      )}
       {d.gmail?.after && (
         <p className="notice">
           Automatic status replies are enabled for {d.gmail.to} on {d.gmail.reference}. Other messages

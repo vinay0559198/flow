@@ -57,7 +57,9 @@ try {
         '-',
       ],
       {
-        input: readFileSync(new URL('./status-fixture.js', import.meta.url), 'utf8'),
+        input: ['status-fixture', 'desk-fixture']
+          .map((name) => readFileSync(new URL('./' + name + '.js', import.meta.url), 'utf8'))
+          .join('\n'),
       },
     ),
   )

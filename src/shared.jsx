@@ -1,5 +1,10 @@
 import React, { createContext, useContext } from 'react'
 import {
+  FileText,
+  ChartNoAxesColumn,
+  Users,
+  AlarmClock,
+  CircleAlert,
   LayoutDashboard,
   Inbox,
   Ship,
@@ -22,11 +27,16 @@ export const useApp = () => useContext(Ctx)
 export const pages = {
   home: ['Dashboard', LayoutDashboard],
   inbox: ['Inbox', Inbox],
+  enquiries: ['Enquiries', ChartNoAxesColumn],
+  quotes: ['Quotations', FileText],
+  customers: ['Customers', Users],
   ships: ['Shipments', Ship],
+  followup: ['Follow-ups', AlarmClock],
   drafts: ['AI drafts', Sparkles],
   approvals: ['Approvals', ClipboardCheck],
   tasks: ['Tasks', ListTodo],
   activity: ['Activity log', History],
+  exceptions: ['Exceptions', CircleAlert],
   milog: ['MiLog', Link2],
 }
 export const icons = { Ocean: Ship, Air: Plane, Road: Truck, Rail: TrainFront }

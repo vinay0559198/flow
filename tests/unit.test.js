@@ -296,3 +296,13 @@ test('status templates avoid fictitious locations, stale dates and automated res
   assert.throws(() => composeReply(auto, cfg, meta, true))
   assert.equal(composeReply(auto, cfg, original, true).text, auto.body)
 })
+
+import { calculate } from '../server/desk.js'
+test('charge arithmetic rounds once after markup and refuses an empty rate', () => {
+  const charges = { freight: 0.1, originFees: 0.2, destinationFees: 0.7, other: 0, markup: 12.5 }
+  assert.deepEqual(calculate(charges), { cost: 1, selling: 1.13 })
+  assert.throws(
+    () => calculate({ ...charges, freight: 0, originFees: 0, destinationFees: 0 }),
+    /verified charges/,
+  )
+})
